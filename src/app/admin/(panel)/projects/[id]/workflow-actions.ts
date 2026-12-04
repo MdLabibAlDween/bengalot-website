@@ -170,7 +170,10 @@ export async function markDelivered(fd: FormData) {
   const me = await requireStaff(["admin", "staff"]);
   const id = Number(fd.get("project_id"));
   const p = getProject(id);
-  if (!p || p.stage !== "preview") return;
+  if (!p || p.stage !== "preview" || !p.quote_cents) return;
+  const adv = p.advance_invoice_id ? getInvoice(p.advance_invoice_id) : null;
+  const advancePaid = adv && adv.status !== "void" ? adv.paid : 0;
+  if ((p.quote_cents ?? 0) - advancePaid > 0) return; // money is still owed — send a final invoice instead
   setStage(id, "delivered");
   await audit(me.email, `Marked project #${id} delivered`);
   refresh(id);

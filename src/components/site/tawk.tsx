@@ -33,9 +33,15 @@ export function TawkChat({ propertyId, widgetId }: { propertyId: string; widgetI
       if (!api) return;
       const root = document.documentElement;
       const inHero = !!document.querySelector("[data-hero]") && !root.hasAttribute("data-hero-passed");
-      if (root.hasAttribute("data-menu-open") || inHero) {
+      const menuOpen = root.hasAttribute("data-menu-open");
+      const chatOpen = !!api.isChatMaximized?.();
+      // Never close a chat the visitor opened because of the hero: on phones Tawk scrolls the page to
+      // the top while its full-screen chat is open, which makes the hero "visible" again — closing the
+      // chat then looked like the page reloading and the chat never opening.
+      if (inHero && !menuOpen && chatOpen) return;
+      if (menuOpen || inHero) {
         // an open chat window ignores hideWidget, so collapse it to the bubble first (the conversation is kept)
-        if (api.isChatMaximized?.()) api.minimize?.();
+        if (chatOpen) api.minimize?.();
         api.hideWidget?.();
       } else api.showWidget?.();
     };

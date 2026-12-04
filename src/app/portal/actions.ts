@@ -9,6 +9,7 @@ import { getInvoice } from "@/lib/invoices";
 import { createPayment, toBdt, zinipayEnabled, ZiniPayError } from "@/lib/zinipay";
 import { getSessionByRef, newRef, recordGatewayPayment } from "@/lib/payments";
 import { afterPayment } from "@/lib/jobs";
+import { addTicketMessage, isCategory, TICKET_PRIORITIES } from "@/lib/tickets";
 
 /** Client approves the temporary live preview → final bill is created and emailed. */
 export async function approvePreview(fd: FormData) {
@@ -18,8 +19,23 @@ export async function approvePreview(fd: FormData) {
   if (!p || p.client_id !== s.clientId || p.stage !== "preview" || !p.preview_url) return;
   run("UPDATE projects SET client_approved_at = datetime('now') WHERE id = ?", id);
   run("INSERT INTO audit_log (user_email, action) VALUES (?, ?)", s.email, `Client approved the final project "${p.name}"`);
-  const { createFinalInvoice } = await import("@/lib/workflow");
-  const { emailInvoice, notifyStaff } = await import("@/lib/notify");
+  const project = get<{ quote_cents: number | null; advance_invoice_id: number | null }>("SELECT quote_cents, advance_invoice_id FROM projects WHERE id = ?", id);
+  const advance = project?.advance_invoice_id ? getInvoice(project.advance_invoice_id) : null;
+  const advancePaid = advance && advance.status !== "void" ? advance.paid : 0;
+  const remaining = Math.max(0, (project?.quote_cents ?? 0) - advancePaid);
+  const { createFinalInvoice, setStage } = await import("@/lib/workflow");
+  const { emailInvoice, emailStage, notifyStaff } = await import("@/lib/notify");
+  if (project?.quote_cents && remaining === 0) {
+    setStage(id, "delivered");
+    await emailStage(id, "delivered");
+    await notifyStaff(
+      `Client approved: ${p.name}`,
+      "The client approved the live preview. The advance covered the full quote, so no final invoice was needed and the project was marked Delivered.",
+      `/admin/projects/${id}`,
+    );
+    revalidatePath("/portal", "layout");
+    redirect("/portal/projects");
+  }
   const invId = createFinalInvoice(id);
   await emailInvoice(invId);
   await notifyStaff(`Client approved: ${p.name}`, "The client approved the live preview. The final invoice was created and emailed automatically.", `/admin/projects/${id}`);
@@ -27,15 +43,52 @@ export async function approvePreview(fd: FormData) {
   redirect(`/portal/invoices/${invId}`);
 }
 
-export async function createTicket(_: { ok?: boolean; error?: string } | null, fd: FormData) {
+export async function createTicket(_: { ok?: boolean; error?: string } | null, fd: FormData): Promise<{ ok?: boolean; error?: string }> {
   const s = await requireClient();
   const subject = String(fd.get("subject") ?? "").trim().slice(0, 200);
   const message = String(fd.get("message") ?? "").trim().slice(0, 4000);
-  const priority = ["low", "normal", "high", "urgent"].includes(String(fd.get("priority"))) ? String(fd.get("priority")) : "normal";
+  const priority = (TICKET_PRIORITIES as readonly string[]).includes(String(fd.get("priority"))) ? String(fd.get("priority")) : "normal";
+  const category = isCategory(String(fd.get("category"))) ? String(fd.get("category")) : "question";
+  const projectId = Number(fd.get("project_id")) || null;
   if (!subject || message.length < 5) return { error: "Add a subject and a short description." };
-  run("INSERT INTO tickets (client_id, subject, message, priority) VALUES (?,?,?,?)", s.clientId, subject, message, priority);
+  // a related project must belong to this client
+  if (projectId && !get("SELECT id FROM projects WHERE id = ? AND client_id = ?", projectId, s.clientId)) return { error: "Pick one of your projects." };
+  const id = Number(
+    run("INSERT INTO tickets (client_id, subject, message, priority, category, project_id, updated_at) VALUES (?,?,?,?,?,?, datetime('now'))", s.clientId, subject, message, priority, category, projectId).lastInsertRowid,
+  );
+  await addTicketMessage(id, "client", s.name, message);
+  revalidatePath("/portal/support");
+  redirect(`/portal/support/${id}`);
+}
+
+/** Load a ticket only if it belongs to the signed-in client. */
+async function ownTicket(fd: FormData) {
+  const s = await requireClient();
+  const id = Number(fd.get("ticket_id"));
+  const t = get<{ id: number; status: string }>("SELECT id, status FROM tickets WHERE id = ? AND client_id = ?", id, s.clientId);
+  return { s, t };
+}
+
+export async function replyToTicket(_: { ok?: boolean; error?: string } | null, fd: FormData): Promise<{ ok?: boolean; error?: string }> {
+  const { s, t } = await ownTicket(fd);
+  if (!t) return { error: "Ticket not found." };
+  const body = String(fd.get("body") ?? "").trim().slice(0, 4000);
+  if (!body) return { error: "Write a message first." };
+  await addTicketMessage(t.id, "client", s.name, body);
+  revalidatePath(`/portal/support/${t.id}`);
   revalidatePath("/portal/support");
   return { ok: true };
+}
+
+/** Client marks their ticket resolved, or reopens it. */
+export async function setOwnTicketStatus(fd: FormData) {
+  const { t } = await ownTicket(fd);
+  if (!t) return;
+  const to = String(fd.get("status"));
+  if (to === "resolved" && t.status !== "closed") run("UPDATE tickets SET status = 'resolved', updated_at = datetime('now') WHERE id = ?", t.id);
+  if (to === "open" && ["resolved", "closed"].includes(t.status)) run("UPDATE tickets SET status = 'open', updated_at = datetime('now') WHERE id = ?", t.id);
+  revalidatePath(`/portal/support/${t.id}`);
+  revalidatePath("/portal/support");
 }
 
 async function siteOrigin() {

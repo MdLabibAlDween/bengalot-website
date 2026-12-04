@@ -110,13 +110,14 @@ export async function emailStage(projectId: number, stage: string) {
   return toClient(p.client_id, m.subject, m, `stage-${projectId}-${stage}`);
 }
 
-export async function emailTicketReply(ticketId: number) {
-  const t = get<{ client_id: number; subject: string; reply: string | null; status: string }>("SELECT client_id, subject, reply, status FROM tickets WHERE id = ?", ticketId);
-  if (!t?.reply) return;
+/** A team reply on a support ticket → the client, with a link straight to the conversation. */
+export async function emailTicketMessage(ticketId: number, body: string) {
+  const t = get<{ client_id: number; subject: string; status: string }>("SELECT client_id, subject, status FROM tickets WHERE id = ?", ticketId);
+  if (!t) return;
   return toClient(t.client_id, `Re: ${t.subject} [#${ticketId}]`, {
-    heading: `Update on your request #${ticketId}`,
-    lines: [`<b>${esc(t.subject)}</b> — status: ${esc(t.status.replace("_", " "))}`, esc(t.reply).replace(/\n/g, "<br>")],
-    cta: { label: "View in portal", url: `${ORIGIN()}/portal/support` },
+    heading: `New reply on your request #${ticketId}`,
+    lines: [`<b>${esc(t.subject)}</b> — status: ${esc(t.status.replace("_", " "))}`, esc(body).split("\n").join("<br>"), "Reply in your client portal to continue the conversation."],
+    cta: { label: "Open the conversation", url: `${ORIGIN()}/portal/support/${ticketId}` },
   });
 }
 

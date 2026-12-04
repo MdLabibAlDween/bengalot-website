@@ -7,7 +7,8 @@ import { get, run, tx } from "@/lib/db";
 import { requireStaff, type Role } from "@/lib/auth";
 import { getInvoice, nextInvoiceNumber } from "@/lib/invoices";
 import { onInvoicePaid } from "@/lib/workflow";
-import { emailInvoice, emailPortalReady, emailTicketReply } from "@/lib/notify";
+import { emailInvoice, emailPortalReady } from "@/lib/notify";
+import { addTicketMessage, getTicket, TICKET_PRIORITIES, TICKET_STATUSES } from "@/lib/tickets";
 import { afterPayment } from "@/lib/jobs";
 import { addDays, today } from "@/lib/format";
 
@@ -334,15 +335,34 @@ export async function recordPayment(_: { error?: string; ok?: boolean } | null, 
 }
 
 /* ---------- Tickets ---------- */
+/** Team reply on a ticket → added to the conversation and emailed to the client. */
+export async function replyAsTeam(_: { ok?: boolean; error?: string } | null, fd: FormData): Promise<{ ok?: boolean; error?: string }> {
+  const me = await requireStaff(["admin", "staff"]);
+  const id = n(fd, "ticket_id");
+  const body = s(fd, "body", 4000);
+  if (!body) return { error: "Write a message first." };
+  if (!getTicket(id)) return { error: "Ticket not found." };
+  await addTicketMessage(id, "staff", me.name, body);
+  await audit(`Replied to ticket #${id}`);
+  revalidatePath(`/admin/tickets/${id}`);
+  revalidatePath("/admin/tickets");
+  return { ok: true };
+}
+
+/** Change a ticket's status and/or priority. */
 export async function updateTicket(fd: FormData) {
   await requireStaff(["admin", "staff"]);
-  const id = n(fd, "id");
+  const id = n(fd, "ticket_id");
   const status = s(fd, "status");
-  if (!["open", "in_progress", "resolved", "closed"].includes(status)) return;
-  const reply = s(fd, "reply", 4000);
-  run("UPDATE tickets SET status = ?, reply = COALESCE(NULLIF(?, ''), reply) WHERE id = ?", status, reply, id);
-  await audit(`Ticket #${id} → ${status}`);
-  if (reply) await emailTicketReply(id);
+  const priority = s(fd, "priority");
+  const t = getTicket(id);
+  if (!t) return;
+  const nextStatus = (TICKET_STATUSES as readonly string[]).includes(status) ? status : t.status;
+  const nextPriority = (TICKET_PRIORITIES as readonly string[]).includes(priority) ? priority : t.priority;
+  if (nextStatus === t.status && nextPriority === t.priority) return;
+  run("UPDATE tickets SET status = ?, priority = ?, updated_at = datetime('now') WHERE id = ?", nextStatus, nextPriority, id);
+  await audit(`Ticket #${id} → ${nextStatus} / ${nextPriority}`);
+  revalidatePath(`/admin/tickets/${id}`);
   revalidatePath("/admin/tickets");
 }
 

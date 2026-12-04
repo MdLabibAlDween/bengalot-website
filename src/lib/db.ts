@@ -164,6 +164,29 @@ function init(): DatabaseSync {
   addColumn("invoices", "kind", "TEXT NOT NULL DEFAULT 'other'");
   addColumn("invoices", "subscription_id", "INTEGER");
   addColumn("invoices", "period", "TEXT");
+  // support tickets as conversations
+  addColumn("tickets", "category", "TEXT NOT NULL DEFAULT 'question'");
+  addColumn("tickets", "project_id", "INTEGER");
+  addColumn("tickets", "updated_at", "TEXT");
+  addColumn("tickets", "last_reply_by", "TEXT NOT NULL DEFAULT 'client'");
+  db.exec(`
+    CREATE TABLE IF NOT EXISTS ticket_messages (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      ticket_id INTEGER NOT NULL REFERENCES tickets(id) ON DELETE CASCADE,
+      author_type TEXT NOT NULL CHECK (author_type IN ('client','staff')),
+      author_name TEXT NOT NULL,
+      body TEXT NOT NULL,
+      created_at TEXT NOT NULL DEFAULT (datetime('now'))
+    );
+    CREATE INDEX IF NOT EXISTS idx_ticket_messages_ticket ON ticket_messages(ticket_id, id);
+  `);
+  // move old one-message tickets (message + single reply) into the conversation table, once
+  const legacy = db.prepare("SELECT t.id, t.message, t.reply, t.created_at, c.contact_name FROM tickets t JOIN clients c ON c.id = t.client_id WHERE NOT EXISTS (SELECT 1 FROM ticket_messages m WHERE m.ticket_id = t.id)").all() as { id: number; message: string; reply: string | null; created_at: string; contact_name: string }[];
+  for (const t of legacy) {
+    db.prepare("INSERT INTO ticket_messages (ticket_id, author_type, author_name, body, created_at) VALUES (?,?,?,?,?)").run(t.id, "client", t.contact_name, t.message, t.created_at);
+    if (t.reply) db.prepare("INSERT INTO ticket_messages (ticket_id, author_type, author_name, body) VALUES (?,?,?,?)").run(t.id, "staff", "Bengalot team", t.reply);
+    db.prepare("UPDATE tickets SET updated_at = COALESCE(updated_at, created_at), last_reply_by = ? WHERE id = ?").run(t.reply ? "staff" : "client", t.id);
+  }
   db.exec(`
     CREATE TABLE IF NOT EXISTS project_designs (
       id INTEGER PRIMARY KEY AUTOINCREMENT,

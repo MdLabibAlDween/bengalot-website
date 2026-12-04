@@ -5,11 +5,11 @@ import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import {
-  LayoutDashboard, Inbox, Building2, FolderKanban, FileText, Wallet, LifeBuoy, Users, Settings, CreditCard, Menu, X, PenLine, Mail,
+  LayoutDashboard, Inbox, Building2, FolderKanban, FileText, Wallet, LifeBuoy, Users, Settings, CreditCard, Menu, X, PenLine, Mail, UserRound,
 } from "lucide-react";
 import { cx } from "@/lib/format";
 
-const icons = { LayoutDashboard, Inbox, Building2, FolderKanban, FileText, Wallet, LifeBuoy, Users, Settings, CreditCard, PenLine, Mail };
+const icons = { LayoutDashboard, Inbox, Building2, FolderKanban, FileText, Wallet, LifeBuoy, Users, Settings, CreditCard, PenLine, Mail, UserRound };
 export type NavItem = { href: string; label: string; icon: keyof typeof icons; badge?: number; exact?: boolean };
 
 function Items({ items, onClick }: { items: NavItem[]; onClick?: () => void }) {
