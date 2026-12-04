@@ -1,36 +1,35 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Bengalot Software Agency — Website, Client Portal & Admin Panel
 
-## Getting Started
+One Next.js 16 app with three parts:
 
-First, run the development server:
+| Area | URL | Who |
+| --- | --- | --- |
+| Marketing website (English + বাংলা) | `/` and `/bn/...` | Everyone |
+| Client portal | `/portal` | Clients — projects, milestones, invoices, ZiniPay payments, support |
+| Admin panel | `/admin` | Staff — leads & WhatsApp quotes, clients, projects, invoices, payments, support, **site content editor**, team & audit log |
+
+📘 **Workflows, content editing, ZiniPay and the go-live checklist:** see [docs/GUIDE.md](docs/GUIDE.md).
+
+## Run it
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm install
+cp .env.example .env.local   # then edit the values
+npm run dev                  # http://localhost:3000
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Requires **Node.js 22.13+** (uses the built-in `node:sqlite`). On first start an empty database is created in `data/` with one admin from `SEED_ADMIN_EMAIL` / `SEED_ADMIN_PASSWORD` (sign in at `/admin`). Set `SEED_DEMO=true` to fill a new database with demo data instead. To start fresh, stop the server and delete `data/`.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Key features
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+- **Bilingual site** — `/` English, `/bn` Bangla, language switch in the navbar, Hind Siliguri font for Bangla.
+- **Site content editor** — every public text (both languages) plus WhatsApp number, email, phone and SEO text, editable at Admin → Site content.
+- **WhatsApp-first quotes** — floating WhatsApp button, pre-filled messages on every CTA, brief form hand-off, quote logging and "send on WhatsApp" for staff.
+- **ZiniPay payments** — hosted checkout (bKash, Nagad, Rocket, cards), server-side verification, webhook, test mode when no key is set.
+- **Invoicing** — `BSA-YYYY-0001` numbers, catalogue, tax, discount, multi-currency, deposit invoices from quotes, partial payments, overdue ageing, printable PDF.
+- **Design** — dark/light theme switch, floating capsule navbar, premium custom cursor (visitors can switch it off), product mockups drawn in code.
+- **SEO** — hreflang, canonical URLs, per-page metadata, sitemap, robots, JSON-LD (organization, services, FAQ, breadcrumbs), OG image, manifest.
 
-## Learn More
+## Brand files
 
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+`public/brand/wordmark.svg` (light lettering), `public/brand/wordmark-dark.svg` (dark lettering, used on light theme and invoices), `public/brand/mark.svg` and `src/app/icon.svg` (favicon).

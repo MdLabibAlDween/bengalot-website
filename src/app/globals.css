@@ -1,26 +1,245 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
-
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-line: var(--line);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-brand: var(--brand);
+  --color-brand-2: var(--brand-2);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
+  --animate-marquee: marquee 40s linear infinite;
+  --animate-float: float 6s ease-in-out infinite;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+:root {
+  --bg: #09090b;
+  --surface: #111114;
+  --surface-2: #18181c;
+  --line: #222228;
+  --ink: #f5f5f7;
+  --muted: #a1a1aa;
+  --brand: #7c6cff;
+  --brand-2: #2dd4bf;
+  --grid-line: rgb(255 255 255 / 0.028);
+  --card-a: #111114;
+  --card-b: #0f0f12;
+  --glow-a: rgb(124 108 255 / 0.12);
+  --glow-b: rgb(124 108 255 / 0.05);
+  --grad: linear-gradient(180deg, #d4ceff 0%, #9488ff 100%);
+  --select-arrow: #98a1b3;
+  color-scheme: dark;
 }
 
+/* Light theme */
+html[data-theme="light"] {
+  --bg: #fafafa;
+  --surface: #ffffff;
+  --surface-2: #f4f4f5;
+  --line: #e4e4e7;
+  --ink: #0a0a0b;
+  --muted: #52525b;
+  --brand: #5b47f5;
+  --brand-2: #0d9488;
+  --grid-line: rgb(10 10 11 / 0.04);
+  --card-a: #ffffff;
+  --card-b: #ffffff;
+  --glow-a: rgb(91 71 245 / 0.10);
+  --glow-b: rgb(91 71 245 / 0.04);
+  --grad: linear-gradient(180deg, #6d5df5 0%, #4434d4 100%);
+  --select-arrow: #586174;
+  color-scheme: light;
+}
+html[data-theme="light"] .card { box-shadow: 0 1px 2px rgb(10 10 11 / 0.04), 0 12px 32px -20px rgb(10 10 11 / 0.12); }
+html[data-theme="light"] .noise::after { opacity: 0.02; }
+/* ---------- Floating capsule navbar ---------- */
+@keyframes nav-beam { to { transform: rotate(360deg); } }
+.nav-capsule {
+  overflow: hidden;
+  isolation: isolate;
+  contain: paint; /* beam repaints stay inside the capsule */
+  background: var(--line);
+  box-shadow: 0 10px 40px -18px rgb(0 0 0 / 0.6);
+}
+/* a light beam that travels around the 1px rim (the nav itself covers the middle) */
+.nav-capsule::before {
+  content: ""; position: absolute; z-index: 0; pointer-events: none;
+  left: 50%; top: 50%; width: 140%; aspect-ratio: 1; translate: -50% -50%;
+  background: conic-gradient(from 0deg, transparent 0deg 285deg, var(--brand) 320deg, var(--brand-2) 345deg, transparent 360deg);
+  animation: nav-beam 10s linear infinite;
+  opacity: 0.55;
+  will-change: transform; /* keep the rotating beam on its own GPU layer */
+}
+html[data-theme="light"] .nav-capsule { box-shadow: 0 10px 40px -20px rgb(11 13 20 / 0.25); }
+.nav-cta { box-shadow: 0 0 0 1px color-mix(in oklab, var(--ink) 10%, transparent), 0 8px 24px -10px color-mix(in oklab, var(--brand) 80%, transparent); }
+@media (prefers-reduced-motion: reduce) { .nav-capsule::before { animation: none; opacity: 0; } }
+
+/* ---------- Custom cursor ---------- */
+.cursor-layer { display: none; }
+html.has-custom-cursor .cursor-layer { display: block; }
+html.has-custom-cursor, html.has-custom-cursor * { cursor: none !important; }
+html.has-custom-cursor :is(input:not([type="radio"]):not([type="checkbox"]), textarea, [contenteditable="true"]) { cursor: text !important; }
+.cursor-dot, .cursor-ring {
+  position: fixed; left: 0; top: 0; z-index: 9999; pointer-events: none; border-radius: 999px;
+  opacity: 0; transition: opacity 0.25s ease, background-color 0.25s ease, border-color 0.25s ease, scale 0.15s ease;
+  will-change: transform;
+}
+html[data-cursor-visible] .cursor-dot, html[data-cursor-visible] .cursor-ring { opacity: 1; }
+.cursor-dot { width: 6px; height: 6px; background: var(--ink); }
+.cursor-ring {
+  width: 34px; height: 34px; display: grid; place-items: center;
+  border: 1px solid color-mix(in oklab, var(--ink) 45%, transparent);
+  background: transparent;
+  backdrop-filter: blur(0px);
+}
+html[data-cursor-state="hover"] .cursor-ring { border-color: transparent; background: color-mix(in oklab, var(--brand) 22%, transparent); }
+html[data-cursor-state="hover"] .cursor-dot { background: var(--brand); }
+html[data-cursor-state="label"] .cursor-ring { border-color: transparent; background: var(--brand); box-shadow: 0 0 30px -4px color-mix(in oklab, var(--brand) 70%, transparent); }
+html[data-cursor-state="label"] .cursor-dot { opacity: 0; }
+html[data-cursor-state="text"] .cursor-dot, html[data-cursor-state="text"] .cursor-ring { opacity: 0 !important; }
+.cursor-label { font-size: 5px; font-weight: 600; letter-spacing: 0.02em; color: #fff; white-space: nowrap; opacity: 0; transition: opacity 0.2s; }
+html[data-cursor-state="label"] .cursor-label { opacity: 1; }
+
+.logo-on-light { display: none; }
+html[data-theme="light"] .logo-on-dark { display: none; }
+html[data-theme="light"] .logo-on-light { display: block; }
+
+/* smooth colour change when switching themes */
+html.theme-transition, html.theme-transition *, html.theme-transition *::before, html.theme-transition *::after {
+  transition: background-color 0.35s ease, border-color 0.35s ease, color 0.35s ease, fill 0.35s ease !important;
+}
+
+@keyframes marquee {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+@keyframes float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-10px); }
+}
+
+@keyframes progress {
+  from { width: 0; }
+  to { width: 100%; }
+}
+@keyframes marquee-rev {
+  from { transform: translateX(-50%); }
+  to { transform: translateX(0); }
+}
+.animate-marquee-rev { animation: marquee-rev 45s linear infinite; }
+.pause-hover:hover .animate-marquee, .pause-hover:hover .animate-marquee-rev { animation-play-state: paused; }
+.noise::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+@keyframes fade-up {
+  from { opacity: 0; transform: translateY(18px); }
+  to { opacity: 1; transform: none; }
+}
+.fade-up { animation: fade-up 0.7s cubic-bezier(0.21, 0.47, 0.32, 0.98) both; }
+.fade-up-delay { animation: fade-up 0.9s cubic-bezier(0.21, 0.47, 0.32, 0.98) 0.15s both; }
+
+html { scroll-behavior: smooth; }
+/* never allow sideways scrolling (clip keeps position: sticky working, unlike hidden) */
+html, body { overflow-x: clip; }
+[id] { scroll-margin-top: 5.5rem; }
+/* swipe strips: hide the scrollbar in every browser (Chrome/Edge/Safari + Firefox) */
+[class*="scrollbar-width:none"]::-webkit-scrollbar { display: none; }
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-geist-sans), var(--font-bangla), system-ui, sans-serif;
+}
+/* Bangla pages: Hind Siliguri first, slightly looser rhythm for Bengali script */
+html[lang="bn"] body { font-family: var(--font-bangla), var(--font-geist-sans), system-ui, sans-serif; }
+html[lang="bn"] h1, html[lang="bn"] h2, html[lang="bn"] h3 { letter-spacing: 0 !important; line-height: 1.25; }
+html[lang="bn"] .eyebrow { letter-spacing: 0; font-size: 12.5px; }
+/* sharper, calmer headings */
+h1, h2 { letter-spacing: -0.035em; }
+h3 { letter-spacing: -0.015em; }
+/* decorative colour blobs: present but quiet */
+.blur-3xl, .blur-2xl { opacity: 0.4; }
+::selection { background: color-mix(in oklab, var(--brand) 45%, transparent); }
+
+.text-gradient {
+  background: var(--grad);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.bg-grid {
+  background-image:
+    linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
+  background-size: 64px 64px;
+  mask-image: radial-gradient(ellipse 60% 50% at 50% 20%, #000 30%, transparent 100%);
+}
+.glow {
+  background:
+    radial-gradient(900px 420px at 50% -8%, var(--glow-a), transparent 70%),
+    radial-gradient(600px 300px at 85% 10%, var(--glow-b), transparent 70%);
+}
+.card {
+  position: relative;
+  border: 1px solid var(--line);
+  background: linear-gradient(180deg, var(--card-a), var(--card-b));
+  border-radius: 1.25rem;
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.045), 0 1px 2px rgb(0 0 0 / 0.35);
+  transition: border-color 0.25s ease;
+}
+.card:hover { border-color: color-mix(in oklab, var(--ink) 16%, var(--line)); }
+.spotlight::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.3s;
+  background: radial-gradient(380px circle at var(--mx, 50%) var(--my, 50%), rgb(124 108 255 / 0.07), transparent 45%);
+}
+.spotlight:hover::before { opacity: 1; }
+.mask-fade-x { mask-image: linear-gradient(to right, transparent, #000 12%, #000 88%, transparent); }
+
+.input {
+  width: 100%;
+  border-radius: 0.75rem;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  padding: 0.65rem 0.9rem;
+  font-size: 0.925rem;
+  color: var(--ink);
+  outline: none;
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+.input:focus { border-color: var(--brand); box-shadow: 0 0 0 3px rgb(124 108 255 / 0.2); }
+.input::placeholder { color: #5f6779; }
+select.input { appearance: none; background-image: linear-gradient(45deg, transparent 50%, var(--select-arrow) 50%), linear-gradient(135deg, var(--select-arrow) 50%, transparent 50%); background-position: calc(100% - 18px) 55%, calc(100% - 13px) 55%; background-size: 5px 5px; background-repeat: no-repeat; padding-right: 2.2rem; }
+.label { display: block; font-size: 0.8rem; font-weight: 500; color: var(--muted); margin-bottom: 0.4rem; }
+
+/* ---------- kept from later fixes ---------- */
+/* floating WhatsApp button steps aside while the navbar menu is open or the homepage hero is on screen */
+/* pages with a hero: hidden from the very first paint until the visitor scrolls past it (no flash on load) */
+html[data-menu-open] .floating-wa,
+html:has([data-hero]):not([data-hero-passed]) .floating-wa { opacity: 0; visibility: hidden; pointer-events: none; }
+/* phones: no decorative backgrounds (glows, grid, grain, blurred blobs) — content only */
+@media (max-width: 767px) {
+  .glow, .bg-grid, .deco, .blur-3xl, .blur-2xl { display: none !important; }
+  .noise::after { display: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+}
+
+@media print {
+  body { background: #fff !important; color: #000 !important; }
+  .no-print { display: none !important; }
 }

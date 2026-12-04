@@ -1,0 +1,48 @@
+import type { Metadata } from "next";
+import { maybeRunJobs } from "@/lib/jobs";
+import { AppShell } from "@/components/app/shell";
+import type { NavItem } from "@/components/app/side-nav";
+import { requireStaff } from "@/lib/auth";
+import { get } from "@/lib/db";
+
+export const metadata: Metadata = { title: "Admin", robots: { index: false } };
+
+export default async function AdminLayout({ children }: LayoutProps<"/admin">) {
+  const session = await requireStaff();
+  maybeRunJobs();
+  const newLeads = get<{ n: number }>("SELECT COUNT(*) n FROM leads WHERE status = 'new'")?.n ?? 0;
+  const openTickets = get<{ n: number }>("SELECT COUNT(*) n FROM tickets WHERE status IN ('open','in_progress')")?.n ?? 0;
+  const role = session.role;
+  const nav: NavItem[] = [
+    { href: "/admin", label: "Dashboard", icon: "LayoutDashboard", exact: true },
+    { href: "/admin/leads", label: "Leads", icon: "Inbox", badge: newLeads },
+    { href: "/admin/clients", label: "Clients", icon: "Building2" },
+    { href: "/admin/projects", label: "Projects", icon: "FolderKanban" },
+  ];
+  // Role matrix (docs/GUIDE.md): finance → money pages, staff → support/content, admin → everything.
+  if (role === "admin" || role === "finance") {
+    nav.push(
+      { href: "/admin/invoices", label: "Invoices", icon: "FileText" },
+      { href: "/admin/payments", label: "Payments", icon: "Wallet" },
+      { href: "/admin/subscriptions", label: "Monthly plans", icon: "CreditCard" },
+    );
+  }
+  if (role === "admin" || role === "staff") {
+    nav.push(
+      { href: "/admin/tickets", label: "Support", icon: "LifeBuoy", badge: openTickets },
+      { href: "/admin/subscribers", label: "Subscribers", icon: "Mail" },
+      { href: "/admin/content", label: "Site content", icon: "PenLine" },
+    );
+  }
+  if (role === "admin") {
+    nav.push(
+      { href: "/admin/integrations", label: "Integrations", icon: "Settings" },
+      { href: "/admin/team", label: "Team & Access", icon: "Users" },
+    );
+  }
+  return (
+    <AppShell session={session} nav={nav} area="Admin panel">
+      {children}
+    </AppShell>
+  );
+}
