@@ -65,6 +65,7 @@ export const en = {
     estimate: "Estimate the cost",
     quoteOnWa: "Quote on WhatsApp",
     clientReview: "Client review",
+    weAccept: "Pay securely with bKash, Nagad, Rocket or any Visa / Mastercard card",
     intlPay: "Outside Bangladesh? Pay by international bank transfer — email {email} with your invoice number.",
   },
   wa: {
@@ -163,7 +164,6 @@ export const en = {
       { t: "You own the code", d: "Full source, credentials and docs handed over." },
       { t: "Fast delivery", d: "Bots in days, sites in weeks, MVPs in 6–8 weeks." },
       { t: "30-day support", d: "Free fixes after launch, then flexible care plans." },
-      { t: "NDA by default", d: "Your idea stays yours — always." },
     ],
     indEyebrow: "Industries",
     indTitle: "Experience across industries.",

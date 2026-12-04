@@ -3,6 +3,7 @@ import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { Icon } from "@/components/ui";
 import { SwipeRow } from "@/components/site/swipe-row";
+import { PaymentLogos } from "@/components/site/payment-logos";
 import { cx } from "@/lib/format";
 import { Estimator } from "@/components/site/estimator";
 import { CtaBand, PageHero, Section, SectionHeading, SiteFaq } from "@/components/site/sections";
@@ -47,6 +48,12 @@ export default async function PricingPage() {
               <span className="ml-auto whitespace-nowrap text-sm">{t("common.from")} <span className="font-semibold">{s.from}</span></span>
             </Link>
           ))}
+        </div>
+      </Section>
+      <Section className="!mt-14">
+        <div className="flex flex-col items-center gap-4 text-center">
+          <p className="text-sm text-muted">{t("common.weAccept")}</p>
+          <PaymentLogos className="justify-center" />
         </div>
       </Section>
       <Section><div className="mx-auto max-w-3xl"><SiteFaq /></div></Section>

@@ -8,6 +8,7 @@ import { getInvoice } from "@/lib/invoices";
 import { date, money } from "@/lib/format";
 import { toBdt, zinipayEnabled } from "@/lib/zinipay";
 import { agencySettings } from "@/lib/i18n-server";
+import { PaymentLogos } from "@/components/site/payment-logos";
 import { PayForm } from "./pay-form";
 
 const notices = {
@@ -45,7 +46,10 @@ export default async function PortalInvoice({ params, searchParams }: PageProps<
         <div className="space-y-6">
           <Panel title={payable ? `Pay ${money(inv.balance, inv.currency)}` : "Status"}>
             {payable ? (
-              <PayForm invoiceId={inv.id} amount={money(inv.balance, inv.currency)} amountBdt={bdt} testMode={!zinipayEnabled()} />
+              <>
+                <PayForm invoiceId={inv.id} amount={money(inv.balance, inv.currency)} amountBdt={bdt} testMode={!zinipayEnabled()} />
+                <PaymentLogos size="sm" className="border-t border-line px-5 py-4" />
+              </>
             ) : (
               <div className="flex items-center justify-between p-5 text-sm"><span className="text-muted">This invoice is</span><Badge status={inv.displayStatus} /></div>
             )}

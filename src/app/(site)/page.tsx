@@ -6,6 +6,7 @@ import { Section, SectionHeading, SiteFaq, TechMarquee } from "@/components/site
 import { HeroShowcase, ServiceExplorer } from "@/components/site/showcase";
 import { ServiceVisual, WhatsAppMock } from "@/components/site/mockups";
 import { WhatsAppButton, WhatsAppIcon } from "@/components/site/whatsapp";
+import { PaymentLogos } from "@/components/site/payment-logos";
 import { JsonLd, faqLd } from "@/components/site/seo";
 import { alternates, getI18n } from "@/lib/i18n-server";
 import { getCases, getFaqs, getIndustries, getPairs, getReviews, getStats } from "@/lib/site-data";
@@ -37,6 +38,7 @@ export default async function Home() {
   const reviews = getReviews(t);
   const loop = [...reviews, ...reviews];
   const cases = getCases(t).slice(0, 4);
+  const whyItems = getPairs(t, "home.why");
 
   return (
     <>
@@ -202,15 +204,16 @@ export default async function Home() {
               <p className="text-sm font-medium text-brand-2">{t("home.payLabel")}</p>
               <h3 className="mt-2 text-xl font-semibold">{t("home.payTitle")}</h3>
               <p className="mt-2 text-sm text-muted">{t("home.payDesc")}</p>
-              <div className="mt-auto grid grid-cols-2 gap-2 pt-6 text-center text-sm">
-                {["bKash", "Nagad", "Rocket", "Cards"].map((m) => <span key={m} className="rounded-xl border border-line bg-ink/[0.03] py-3 font-medium">{m}</span>)}
-              </div>
+              <PaymentLogos className="mt-auto pt-6" />
             </div>
           </Reveal>
-          {getPairs(t, "home.why").map((f, i) => {
+          {whyItems.map((f, i) => {
             const I = whyIcons[i % whyIcons.length];
+            // rows of 3; if the last row is short, its cards stretch so there's no empty gap
+            const rest = whyItems.length % 3;
+            const span = rest && i >= whyItems.length - rest ? (rest === 2 ? "md:col-span-3" : "md:col-span-6") : "md:col-span-2";
             return (
-              <Reveal key={i} className="md:col-span-2" delay={(i % 3) * 0.05}>
+              <Reveal key={i} className={span} delay={(i % 3) * 0.05}>
                 <div className="card h-full p-6">
                   <span className="grid size-10 place-items-center rounded-xl border border-line bg-ink/[0.03]"><I className="size-5 text-brand" /></span>
                   <h3 className="mt-4 font-semibold">{f.t}</h3>

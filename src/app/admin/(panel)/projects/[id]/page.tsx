@@ -227,8 +227,10 @@ export default async function ProjectDetail({ params }: PageProps<"/admin/projec
                         <input type="hidden" name="project_id" value={id} />
                         <button className={btnPrimary}>Mark delivered</button>
                       </form>
-                    ) : (
+                    ) : p.stage !== "preview" ? (
                       <p className="mt-2 text-xs text-muted">Share the temporary preview first, then mark the project delivered.</p>
+                    ) : (
+                      <p className="mt-2 text-xs text-muted">Ask an admin or staff member to mark this project delivered.</p>
                     )}
                   </div>
                 ) : canInvoice ? (

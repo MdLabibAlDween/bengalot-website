@@ -266,9 +266,11 @@ export async function setInvoiceStatus(fd: FormData) {
   if (!["sent", "void", "draft"].includes(to)) return;
   const inv = getInvoice(id);
   if (!inv) return;
+  let changed = false;
   if (to === "sent" && inv.status === "draft") {
     run("UPDATE invoices SET status = 'sent' WHERE id = ?", id);
     await emailInvoice(id);
+    changed = true;
   }
   if (to === "void" && inv.status !== "paid" && inv.payments.length === 0) {
     run("UPDATE invoices SET status = 'void' WHERE id = ?", id);
@@ -277,6 +279,7 @@ export async function setInvoiceStatus(fd: FormData) {
       if (inv.kind === "advance") run("UPDATE projects SET advance_invoice_id = NULL WHERE id = ? AND advance_invoice_id = ?", inv.project_id, id);
       if (inv.kind === "final") run("UPDATE projects SET final_invoice_id = NULL WHERE id = ? AND final_invoice_id = ?", inv.project_id, id);
     }
+    changed = true;
   }
   if (to === "draft" && inv.status === "void") {
     run("UPDATE invoices SET status = 'draft' WHERE id = ?", id);
@@ -291,7 +294,9 @@ export async function setInvoiceStatus(fd: FormData) {
         if (inv.kind === "final" && p.final_invoice_id === null) run("UPDATE projects SET final_invoice_id = ? WHERE id = ?", id, inv.project_id);
       }
     }
+    changed = true;
   }
+  if (!changed) return;
   await audit(`Invoice ${inv.number} → ${to}`);
   revalidatePath(`/admin/invoices/${id}`);
   revalidatePath("/admin/invoices");
