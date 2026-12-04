@@ -35,10 +35,12 @@ export function TawkChat({ propertyId, widgetId }: { propertyId: string; widgetI
       const inHero = !!document.querySelector("[data-hero]") && !root.hasAttribute("data-hero-passed");
       const menuOpen = root.hasAttribute("data-menu-open");
       const chatOpen = !!api.isChatMaximized?.();
-      // Never close a chat the visitor opened because of the hero: on phones Tawk scrolls the page to
-      // the top while its full-screen chat is open, which makes the hero "visible" again — closing the
-      // chat then looked like the page reloading and the chat never opening.
-      if (inHero && !menuOpen && chatOpen) return;
+      // Phones only: Tawk's chat is full-screen there and scrolls the page to the top while open, which
+      // makes the hero "visible" again — closing the chat then looked like the page reloading and the
+      // chat never opening. So on phones an open chat is left alone. On PC the chat is a small window
+      // and Tawk restores it open on the next page load, so it must still collapse while the hero shows.
+      const fullScreenChat = window.innerWidth < 640;
+      if (inHero && !menuOpen && chatOpen && fullScreenChat) return;
       if (menuOpen || inHero) {
         // an open chat window ignores hideWidget, so collapse it to the bubble first (the conversation is kept)
         if (chatOpen) api.minimize?.();
