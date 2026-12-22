@@ -3,6 +3,7 @@ import { ArrowRight, ArrowUpRight, Check, Star } from "lucide-react";
 import { ButtonLink, Container, Icon, SectionHeading } from "@/components/ui";
 import { Reveal, Spotlight } from "@/components/site/motion";
 import { ServiceVisual } from "@/components/site/mockups";
+import { CaseClient, CaseVisual } from "@/components/site/case-visual";
 import { WhatsAppButton, WhatsAppIcon, WaLink } from "@/components/site/whatsapp";
 import { techStack } from "@/lib/content";
 import { SwipeRow } from "@/components/site/swipe-row";
@@ -99,7 +100,7 @@ export async function CaseStudyGrid({ limit }: { limit?: number }) {
           <Spotlight className="group h-full overflow-hidden">
             <div data-cursor={c.metric} className={cx("relative h-60 overflow-hidden bg-gradient-to-br", c.color)}>
               <div className="bg-grid absolute inset-0 opacity-60" />
-              <div className="absolute inset-x-6 top-7 transition duration-500 group-hover:-translate-y-2" aria-hidden><ServiceVisual slug={c.service} /></div>
+              <div className="absolute inset-x-6 top-7 transition duration-500 group-hover:-translate-y-2" aria-hidden><CaseVisual service={c.service} shots={c.shots} /></div>
               <div className="absolute bottom-4 left-4 rounded-xl border border-ink/10 bg-surface/90 px-3 py-2 backdrop-blur">
                 <p className="text-gradient text-2xl font-semibold leading-none tracking-tight">{c.metric}</p>
                 <p className="mt-1 text-[11px] text-muted">{c.metricLabel}</p>
@@ -107,7 +108,7 @@ export async function CaseStudyGrid({ limit }: { limit?: number }) {
             </div>
             <div className="border-t border-line p-6">
               <div className="flex flex-wrap items-center gap-2 text-xs text-muted">
-                <span>{c.client}</span><span>·</span><span>{t(`svc.${c.service}.short`)}</span><span>·</span><span>{c.industry}</span>
+                <span><CaseClient client={c.client} url={c.url} /></span><span>·</span><span>{t(`svc.${c.service}.short`)}</span><span>·</span><span>{c.industry}</span>
               </div>
               <h3 className="mt-2 font-semibold leading-snug">{c.title}</h3>
             </div>

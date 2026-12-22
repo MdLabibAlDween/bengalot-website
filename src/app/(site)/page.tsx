@@ -4,7 +4,8 @@ import { ButtonLink, Container, Icon } from "@/components/ui";
 import { Counter, Reveal, Spotlight } from "@/components/site/motion";
 import { Section, SectionHeading, SiteFaq, TechMarquee } from "@/components/site/sections";
 import { HeroShowcase, ServiceExplorer } from "@/components/site/showcase";
-import { ServiceVisual, WhatsAppMock } from "@/components/site/mockups";
+import { WhatsAppMock } from "@/components/site/mockups";
+import { CaseClient, CaseVisual } from "@/components/site/case-visual";
 import { WhatsAppButton, WhatsAppIcon } from "@/components/site/whatsapp";
 import { PaymentLogos } from "@/components/site/payment-logos";
 import { JsonLd, faqLd } from "@/components/site/seo";
@@ -160,13 +161,13 @@ export default async function Home() {
               <Spotlight className="group h-full overflow-hidden">
                 <div className={cx("relative overflow-hidden bg-gradient-to-br px-8 pt-8", c.color)} aria-hidden>
                   <div className="bg-grid absolute inset-0 opacity-50" />
-                  <div className="relative -mb-10 translate-y-2 transition duration-500 group-hover:-translate-y-1"><ServiceVisual slug={c.service} /></div>
+                  <div className="relative -mb-10 translate-y-2 transition duration-500 group-hover:-translate-y-1"><CaseVisual service={c.service} shots={c.shots} /></div>
                 </div>
                 <div className="relative flex items-end justify-between gap-6 border-t border-line bg-surface p-6">
                   <div>
                     <div className="flex flex-wrap gap-1.5 text-xs"><span className="rounded-full bg-ink/5 px-2.5 py-0.5 text-muted">{t(`svc.${c.service}.short`)}</span><span className="rounded-full bg-ink/5 px-2.5 py-0.5 text-muted">{c.industry}</span></div>
                     <h3 className="mt-3 text-lg font-semibold leading-snug">{c.title}</h3>
-                    <p className="mt-1 text-sm text-muted">{c.client}</p>
+                    <p className="mt-1 text-sm text-muted"><CaseClient client={c.client} url={c.url} /></p>
                   </div>
                   <div className="shrink-0 text-right">
                     <p className="text-gradient text-3xl font-semibold tracking-tight">{c.metric}</p>

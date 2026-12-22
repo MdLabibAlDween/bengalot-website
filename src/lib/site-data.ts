@@ -38,6 +38,8 @@ export function getCases(t: T) {
     client: c.client,
     service: c.service,
     color: c.color,
+    url: c.url,
+    shots: c.shots,
     title: t(`case.${c.slug}.title`),
     metric: t(`case.${c.slug}.metric`),
     metricLabel: t(`case.${c.slug}.label`),
