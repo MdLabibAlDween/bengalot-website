@@ -66,7 +66,7 @@ export const getReviews = (t: T) =>
   });
 
 /** Keys the browser needs (navbar, estimator, contact form, WhatsApp buttons, service explorer). */
-export const CLIENT_PREFIXES = ["settings.", "nav.", "common.", "wa.", "est.", "contact.", "svc.", "proposal."];
+export const CLIENT_PREFIXES = ["settings.", "nav.", "common.", "wa.", "est.", "contact.", "svc.", "proposal.", "samples."];
 
 /** Reviews are only shown once the agency switches them on (Admin → Site content → Contact & settings → show reviews = yes). */
 export const reviewsEnabled = (t: T) => /^(yes|true|1|on)$/i.test(t("settings.showReviews").trim());

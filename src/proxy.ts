@@ -30,7 +30,7 @@ export async function proxy(req: NextRequest) {
   }
   if (isAdmin) {
     const financeOnly = /^\/admin\/(invoices|payments|subscriptions)(\/|$)/.test(effectivePath);
-    const staffOnly = /^\/admin\/(tickets|content)(\/|$)/.test(effectivePath);
+    const staffOnly = /^\/admin\/(tickets|content|samples)(\/|$)/.test(effectivePath);
     const adminOnly = /^\/admin\/(team|integrations)(\/|$)/.test(effectivePath);
     const allowed =
       (!financeOnly && !staffOnly && !adminOnly) ||

@@ -21,6 +21,10 @@ export default async function AdminLayout({ children }: LayoutProps<"/admin">) {
     { href: "/admin/clients", label: "Clients", icon: "Building2" },
     { href: "/admin/projects", label: "Projects", icon: "FolderKanban" },
   ];
+  if (role === "admin" || role === "staff") {
+    const answers = get<{ n: number }>("SELECT COUNT(*) n FROM sample_links WHERE seen = 0")?.n ?? 0;
+    nav.splice(1, 0, { href: "/admin/samples", label: "Send samples", icon: "Images", badge: answers });
+  }
   // Role matrix (docs/GUIDE.md): finance → money pages, staff → support/content, admin → everything.
   if (role === "admin" || role === "finance") {
     nav.push(

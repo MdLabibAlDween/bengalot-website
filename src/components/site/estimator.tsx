@@ -11,9 +11,9 @@ import { useI18n } from "./i18n-provider";
 // (Admin → Site content → Prices), so changing a price there updates this calculator too.
 const SERVICES = ["websites", "ecommerce", "mobile-apps", "saas", "linux-apps", "desktop-apps", "discord-bots", "telegram-bots", "ai-automation"];
 const BN_DIGITS = "০১২৩৪৫৬৭৮৯";
-/** "৳5,000" / "৳৫,০০০" → 5000 (0 if the text has no number, e.g. "Custom") */
+/** "৳15,000" / "৳১৫,০০০" → 15000 (0 if the text has no number, e.g. "Custom") */
 const parsePrice = (v: string) => Number(v.replace(/[০-৯]/g, (d) => String(BN_DIGITS.indexOf(d))).replace(/[^\d]/g, "")) || 0;
-const FALLBACK = [5000, 10000, 15000];
+const FALLBACK = [15000, 28000, 55000];
 const addonPct = [0.2, 0.25, 0.15, 0.12, 0.1, 0.15];
 const speedMult = [1, 1.3];
 

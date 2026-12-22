@@ -10,7 +10,7 @@ This guide explains how clients and staff use the platform, how to edit website 
 
 | Step | What the client does | What happens in the system |
 | --- | --- | --- |
-| 1. Discover | Visits the site (English or বাংলা), sees plans from ৳5,000 – ৳15,000, tries the estimator on /pricing | Nothing stored yet |
+| 1. Discover | Visits the site (English or বাংলা), sees plans from ৳15,000 (each service has its own prices), tries the estimator on /pricing | Nothing stored yet |
 | 2. Ask | Taps **Get a quote on WhatsApp** or fills the brief on /contact | WhatsApp opens with a pre-filled message; the form also creates a **lead** |
 | 3. Free designs | Opens the private proposal link you send, picks a design and writes the changes they want | Project moves to *Client's choice*; you get an email |
 | 4. Pay 10% advance | Gets an emailed invoice + a portal login on WhatsApp → **/login → Invoices → Pay** (bKash / Nagad / Rocket / card via ZiniPay) | Paid → project moves to *Building* automatically, receipt emailed |
@@ -30,6 +30,7 @@ Staff sign in at **/admin** (login page `/admin/login`). Clients use a separate 
 | Step | Where | What to do |
 | --- | --- | --- |
 | 1. Create client + project | **Leads → Convert** (form enquiries) or **Clients → New client** then **Projects → New project** (WhatsApp-only enquiries) | Opens the project pipeline page |
+| Quick samples (no client or project needed) | **Send samples** | Upload PDFs / images / demo links once → tick the ones to send → enter the customer's name and WhatsApp number → **Create link** → **Send on WhatsApp**. Their choice and what they want added or left out appear on the same page (and by email) |
 | 2. Free designs | Project → **Step 1** | Upload images / PDFs or demo links → **Create private proposal link** → send it on WhatsApp |
 | 3. Client's choice | **Step 2** | Filled in automatically when the client picks; or record it yourself → **Save choice** |
 | 4. Quote + advance | **Step 3** | Enter the agreed price → **Save & send 10% advance invoice** |

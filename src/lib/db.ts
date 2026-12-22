@@ -232,6 +232,43 @@ function init(): DatabaseSync {
     CREATE UNIQUE INDEX IF NOT EXISTS idx_invoices_sub_period ON invoices(subscription_id, period) WHERE subscription_id IS NOT NULL;
   `);
 
+  // samples library + private links sent to customers on WhatsApp (no client/project needed)
+  db.exec(`
+    CREATE TABLE IF NOT EXISTS samples (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      title TEXT NOT NULL,
+      service TEXT,
+      kind TEXT NOT NULL CHECK (kind IN ('image','pdf','link')),
+      file_path TEXT,
+      mime TEXT,
+      url TEXT,
+      note TEXT,
+      archived INTEGER NOT NULL DEFAULT 0,
+      created_at TEXT NOT NULL DEFAULT (datetime('now'))
+    );
+    CREATE TABLE IF NOT EXISTS sample_links (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      token TEXT NOT NULL UNIQUE,
+      name TEXT NOT NULL,
+      phone TEXT,
+      project TEXT,
+      message TEXT,
+      lang TEXT NOT NULL DEFAULT 'bn',
+      chosen_id INTEGER,
+      wants_none INTEGER NOT NULL DEFAULT 0,
+      add_text TEXT,
+      remove_text TEXT,
+      decided_at TEXT,
+      seen INTEGER NOT NULL DEFAULT 1,
+      created_at TEXT NOT NULL DEFAULT (datetime('now'))
+    );
+    CREATE TABLE IF NOT EXISTS sample_link_items (
+      link_id INTEGER NOT NULL REFERENCES sample_links(id) ON DELETE CASCADE,
+      sample_id INTEGER NOT NULL REFERENCES samples(id) ON DELETE CASCADE,
+      sort INTEGER NOT NULL DEFAULT 0,
+      PRIMARY KEY (link_id, sample_id)
+    );
+  `);
   // newsletter subscribers (separate from leads)
   db.exec(`
     CREATE TABLE IF NOT EXISTS subscribers (
