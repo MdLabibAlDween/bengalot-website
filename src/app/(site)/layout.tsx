@@ -9,7 +9,6 @@ import { CLIENT_PREFIXES } from "@/lib/site-data";
 import { maybeRunJobs } from "@/lib/jobs";
 import { config } from "@/lib/config";
 import { TawkChat } from "@/components/site/tawk";
-import { HeroWatch } from "@/components/site/hero-watch";
 
 export async function generateMetadata(): Promise<Metadata> {
   const { t, lang } = await getI18n();
@@ -40,7 +39,6 @@ export default async function SiteLayout({ children }: LayoutProps<"/">) {
       <Navbar />
       <main className="flex-1">{children}</main>
       <Footer />
-      <HeroWatch />
       {/* The only floating button is the Tawk live chat — no floating WhatsApp icon (owner's decision).
           WhatsApp buttons inside the pages (hero, navbar, plans, footer…) stay. */}
       {tawkOn && <TawkChat propertyId={config("TAWK_PROPERTY_ID")} widgetId={config("TAWK_WIDGET_ID")} />}

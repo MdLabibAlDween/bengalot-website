@@ -27,25 +27,20 @@ const GAP_BELOW_NAV = 20; // keep the window's top at least this far below the n
 export function TawkChat({ propertyId, widgetId }: { propertyId: string; widgetId: string }) {
   useEffect(() => {
     if (!/^[a-f0-9]{24}$/i.test(propertyId) || !/^[a-z0-9]{6,20}$/i.test(widgetId)) return;
-    // hidden while the navbar menu is open or a hero is on screen (flags set on <html> by the navbar / WhatsApp button)
+    // visible everywhere, including the hero; hidden only while the navbar menu is open (flag set on <html> by the navbar)
     const apply = () => {
       const api = window.Tawk_API;
       if (!api) return;
-      const root = document.documentElement;
-      const inHero = !!document.querySelector("[data-hero]") && !root.hasAttribute("data-hero-passed");
-      const menuOpen = root.hasAttribute("data-menu-open");
-      const chatOpen = !!api.isChatMaximized?.();
-      // Phones only: Tawk's chat is full-screen there and scrolls the page to the top while open, which
-      // makes the hero "visible" again — closing the chat then looked like the page reloading and the
-      // chat never opening. So on phones an open chat is left alone. On PC the chat is a small window
-      // and Tawk restores it open on the next page load, so it must still collapse while the hero shows.
-      const fullScreenChat = window.innerWidth < 640;
-      if (inHero && !menuOpen && chatOpen && fullScreenChat) return;
-      if (menuOpen || inHero) {
+      if (document.documentElement.hasAttribute("data-menu-open")) {
         // an open chat window ignores hideWidget, so collapse it to the bubble first (the conversation is kept)
-        if (chatOpen) api.minimize?.();
+        if (api.isChatMaximized?.()) api.minimize?.();
         api.hideWidget?.();
       } else api.showWidget?.();
+    };
+    // Tawk re-opens a chat that was open before a reload, which would cover the page: start as the bubble
+    const onLoad = () => {
+      if (window.Tawk_API?.isChatMaximized?.()) window.Tawk_API.minimize?.();
+      apply();
     };
     const existing = document.getElementById("tawk-script");
     if (existing) {
@@ -58,7 +53,7 @@ export function TawkChat({ propertyId, widgetId }: { propertyId: string; widgetI
           mobile: { position: "br", xOffset: 16, yOffset: 24 },
         },
       };
-      window.Tawk_API.onLoad = apply;
+      window.Tawk_API.onLoad = onLoad;
       window.Tawk_LoadStart = new Date();
       const s = document.createElement("script");
       s.id = "tawk-script";
@@ -69,7 +64,6 @@ export function TawkChat({ propertyId, widgetId }: { propertyId: string; widgetI
       document.body.appendChild(s);
     }
     window.addEventListener("bengalot:menu", apply);
-    window.addEventListener("bengalot:float", apply);
 
     // Keep the open chat window compact: at most MAX_H tall, and never reaching up under the navbar.
     // Tawk sets its own fixed height (520px) whenever the window opens, so we re-apply after each change.
@@ -111,7 +105,6 @@ export function TawkChat({ propertyId, widgetId }: { propertyId: string; widgetI
     // hide the chat when leaving the public site (e.g. into the admin panel)
     return () => {
       window.removeEventListener("bengalot:menu", apply);
-      window.removeEventListener("bengalot:float", apply);
       window.removeEventListener("resize", fit);
       domWatcher.disconnect();
       styleWatcher.disconnect();

@@ -45,8 +45,8 @@ export default async function Home() {
     <>
       <JsonLd data={faqLd(getFaqs(t))} />
 
-      {/* HERO (data-hero: floating WhatsApp / chat buttons stay hidden while it's on screen) */}
-      <section data-hero className="noise relative overflow-hidden">
+      {/* HERO */}
+      <section className="noise relative overflow-hidden">
         <div className="glow pointer-events-none absolute inset-0" />
         <div className="bg-grid pointer-events-none absolute inset-0" />
         <Container className="relative grid grid-cols-[minmax(0,1fr)] items-start gap-12 pb-12 pt-28 lg:min-h-[calc(100svh-6.5rem)] lg:grid-cols-12 lg:content-center lg:gap-10 lg:pb-8 lg:pt-28">
