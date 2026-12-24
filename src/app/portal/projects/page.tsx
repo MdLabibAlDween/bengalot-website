@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Check, ExternalLink, Server } from "lucide-react";
+import { Check, CirclePlay, ExternalLink, Server } from "lucide-react";
 import { Badge, PageHeader } from "@/components/app/shell";
 import { btnPrimary, btnSecondary } from "@/components/app/styles";
 import { StageTracker } from "@/components/app/stage-tracker";
@@ -29,7 +29,6 @@ export default async function PortalProjects() {
       <div className="space-y-6">
         {projects.map((p) => {
           const list = ms.filter((m) => m.project_id === p.id);
-          const adv = p.advance_invoice_id ? getInvoice(p.advance_invoice_id) : null;
           const fin = p.final_invoice_id ? getInvoice(p.final_invoice_id) : null;
           const sub = subs.find((x) => x.project_id === p.id);
           return (
@@ -46,29 +45,28 @@ export default async function PortalProjects() {
 
               {/* next action for the client */}
               <div className="mt-4 flex flex-wrap gap-2">
-                {p.stage === "advance" && adv && adv.balance > 0 && (
-                  <Link href={`/portal/invoices/${adv.id}`} className={btnPrimary}>Pay {p.advance_percent}% advance · {money(adv.balance, adv.currency)}</Link>
+                {p.proof_video_url && (
+                  <a href={p.proof_video_url} target="_blank" rel="noreferrer" className={p.stage === "preview" ? btnPrimary : btnSecondary}><CirclePlay className="size-4" /> Watch the tutorial video</a>
                 )}
                 {p.preview_url && ["preview", "final", "delivered"].includes(p.stage) && (
-                  <a href={p.preview_url} target="_blank" rel="noreferrer" className={btnSecondary}><ExternalLink className="size-4" /> Open live preview</a>
+                  <a href={p.preview_url} target="_blank" rel="noreferrer" className={btnSecondary}><ExternalLink className="size-4" /> Try it live</a>
                 )}
-                {p.stage === "preview" && (
+                {p.stage === "preview" && p.proof_video_url && (
                   <form action={approvePreview}>
                     <input type="hidden" name="project_id" value={p.id} />
-                    <button className={btnPrimary}><Check className="size-4" /> I&apos;m happy — approve & get final bill</button>
+                    <button className={btnSecondary}><Check className="size-4" /> I&apos;ve watched it, continue to payment</button>
                   </form>
                 )}
                 {fin && fin.balance > 0 && (
-                  <Link href={`/portal/invoices/${fin.id}`} className={btnPrimary}>Pay final bill · {money(fin.balance, fin.currency)}</Link>
+                  <Link href={`/portal/invoices/${fin.id}`} className={btnPrimary}>Pay now · {money(fin.balance, fin.currency)}</Link>
                 )}
                 {p.live_url && <a href={p.live_url} target="_blank" rel="noreferrer" className={btnSecondary}><ExternalLink className="size-4" /> Visit live website</a>}
               </div>
 
               {p.quote_cents != null && (
-                <dl className="mt-5 grid gap-3 text-sm sm:grid-cols-3">
+                <dl className="mt-5 grid gap-3 text-sm sm:grid-cols-2">
                   <div className="rounded-xl border border-line p-3"><dt className="text-xs text-muted">Project price</dt><dd className="mt-0.5 font-semibold">{money(p.quote_cents, p.currency)}</dd></div>
-                  <div className="rounded-xl border border-line p-3"><dt className="text-xs text-muted">Advance ({p.advance_percent}%)</dt><dd className="mt-0.5 font-semibold">{adv ? (adv.balance > 0 ? `Due ${money(adv.balance, adv.currency)}` : "Paid ✓") : "—"}</dd></div>
-                  <div className="rounded-xl border border-line p-3"><dt className="text-xs text-muted">Final bill</dt><dd className="mt-0.5 font-semibold">{fin ? (fin.balance > 0 ? `Due ${money(fin.balance, fin.currency)}` : "Paid ✓") : "After you approve"}</dd></div>
+                  <div className="rounded-xl border border-line p-3"><dt className="text-xs text-muted">Payment</dt><dd className="mt-0.5 font-semibold">{fin ? (fin.balance > 0 ? `Due ${money(fin.balance, fin.currency)}` : "Paid ✓") : "After the tutorial video"}</dd></div>
                 </dl>
               )}
 

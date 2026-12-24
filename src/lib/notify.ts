@@ -74,7 +74,7 @@ export async function emailInvoice(invoiceId: number) {
   const amount = money(inv.balance, inv.currency);
   const what =
     inv.kind === "advance" ? `the advance payment to start building <b>${esc(inv.project_name ?? "your project")}</b>` :
-    inv.kind === "final" ? `the final bill for <b>${esc(inv.project_name ?? "your project")}</b> — pay it to receive your project` :
+    inv.kind === "final" ? `the bill for <b>${esc(inv.project_name ?? "your project")}</b> — pay it to receive your project` :
     inv.kind === "subscription" ? `your monthly hosting &amp; management plan${inv.period ? ` (${esc(inv.period)})` : ""}` :
     "your invoice";
   return toClient(inv.client_id, `Invoice ${inv.number} — ${amount} due ${date(inv.due_date)}`, {
@@ -96,13 +96,13 @@ export async function emailPaymentReceived(invoiceId: number, amountCents: numbe
 }
 
 export async function emailStage(projectId: number, stage: string) {
-  const p = get<{ client_id: number; name: string; preview_url: string | null }>("SELECT client_id, name, preview_url FROM projects WHERE id = ?", projectId);
+  const p = get<{ client_id: number; name: string; preview_url: string | null; proof_video_url: string | null }>("SELECT client_id, name, preview_url, proof_video_url FROM projects WHERE id = ?", projectId);
   if (!p) return;
   const portal = `${ORIGIN()}/portal/projects`;
   const n = `<b>${esc(p.name)}</b>`;
   const msgs: Record<string, Parameters<typeof layout>[0] & { subject: string }> = {
-    building: { subject: `We've started building ${p.name}`, heading: "Your project is underway 🚀", lines: [`Thanks for the advance payment — we've started building ${n}.`, "You can follow progress and milestones in your client portal."], cta: { label: "Open client portal", url: portal } },
-    preview: { subject: `${p.name} is live for preview`, heading: "Your project is ready to preview 👀", lines: [`${n} is now temporarily live. Take a look and let us know if anything needs changing.`, "When you're happy, approve it in your portal and we'll send the final bill."], cta: { label: p.preview_url ? "Open live preview" : "Open client portal", url: p.preview_url ?? portal } },
+    building: { subject: `We've started building ${p.name}`, heading: "Your project is underway 🚀", lines: [`We've started building ${n}. There's nothing to pay now: you pay after we send a tutorial video of the finished software.`, "You can follow progress and milestones in your client portal."], cta: { label: "Open client portal", url: portal } },
+    preview: { subject: `${p.name} is ready: watch the tutorial video`, heading: "Your software is ready 🎬", lines: [`We've finished building ${n}. This tutorial video shows it working and how to use it.`, ...(p.preview_url ? [`You can also try it yourself: <a href="${esc(p.preview_url)}">${esc(p.preview_url)}</a>`] : []), "After you've watched it, you can pay the bill in your client portal and we'll hand the project over."], cta: { label: p.proof_video_url ? "Watch the video" : "Open client portal", url: p.proof_video_url ?? portal } },
     delivered: { subject: `${p.name} is delivered 🎉`, heading: "Your project is delivered 🎉", lines: [`Thank you! ${n} is fully paid and handed over.`, "Want us to keep it hosted, secure and up to date? Ask us about our monthly hosting & management plan."], cta: { label: "Open client portal", url: `${ORIGIN()}/portal` }, tone: "success" },
   };
   const m = msgs[stage];
@@ -124,7 +124,7 @@ export async function emailTicketMessage(ticketId: number, body: string) {
 export async function emailPortalReady(clientId: number, loginEmail: string) {
   return toClient(clientId, "Your Bengalot client portal is ready", {
     heading: "Your client portal is ready",
-    lines: [`Sign in with <b>${esc(loginEmail)}</b>. We've sent your password on WhatsApp.`, "In the portal you can follow your project, approve the preview, pay invoices with ZiniPay and contact support."],
+    lines: [`Sign in with <b>${esc(loginEmail)}</b>. We've sent your password on WhatsApp.`, "In the portal you can follow your project, watch the tutorial video, pay invoices with ZiniPay and contact support."],
     cta: { label: "Sign in", url: `${ORIGIN()}/login` },
   }, `portal-${clientId}-${loginEmail}`);
 }

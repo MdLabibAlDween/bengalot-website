@@ -5,7 +5,7 @@ import { requireStaff } from "@/lib/auth";
 import { get, run } from "@/lib/db";
 import { saveUpload, deleteUpload } from "@/lib/uploads";
 import {
-  STAGES, createAdvanceInvoice, createFinalInvoice, ensureProposalToken, getProject, setStage, startSubscription, type Stage,
+  STAGES, createFinalInvoice, ensureProposalToken, getProject, setStage, startSubscription, type Stage,
 } from "@/lib/workflow";
 import { getInvoice } from "@/lib/invoices";
 import { today } from "@/lib/format";
@@ -82,61 +82,52 @@ export async function recordChoice(fd: FormData) {
   refresh(id);
 }
 
-/* ---------- 2–3. Quote + advance ---------- */
+/* ---------- 3. Price + start building (no advance payment) ---------- */
 export async function saveQuote(_: WfState, fd: FormData): Promise<WfState> {
   const me = await requireStaff(["admin", "finance", "staff"]);
   const id = Number(fd.get("project_id"));
   const amount = cents(s(fd, "quote"));
   const currency = ["BDT", "USD", "EUR", "GBP"].includes(s(fd, "currency")) ? s(fd, "currency") : "BDT";
-  const pct = Math.min(100, Math.max(0, Number(s(fd, "advance_percent")) || 10));
-  const sendAdvance = fd.get("send_advance") === "1";
-  if (sendAdvance && !["admin", "finance"].includes(me.role)) {
-    return { error: "Only an admin or finance user can create and send invoices." };
-  }
+  const start = fd.get("start") === "1";
   if (!amount) return { error: "Enter the agreed project price." };
   const p = getProject(id);
   if (!p) return { error: "Project not found." };
-  if (p.advance_invoice_id && (p.quote_cents !== amount || p.advance_percent !== pct || p.currency !== currency)) {
-    const adv = get<{ status: string }>("SELECT status FROM invoices WHERE id = ?", p.advance_invoice_id);
-    if (adv && adv.status !== "void") return { error: "The advance invoice is already sent. Void it first (Invoices) to change the price." };
+  if (p.final_invoice_id && (p.quote_cents !== amount || p.currency !== currency)) {
+    const bill = get<{ status: string }>("SELECT status FROM invoices WHERE id = ?", p.final_invoice_id);
+    if (bill && bill.status !== "void") return { error: "The bill is already sent. Void it first (Invoices) to change the price." };
   }
-  run("UPDATE projects SET quote_cents = ?, currency = ?, advance_percent = ?, budget_cents = ? WHERE id = ?", amount, currency, pct, amount, id);
-  if (p.stage === "design") setStage(id, "decision");
-  await audit(me.email, `Set quote on project #${id}: ${currency} ${(amount / 100).toFixed(2)} (${pct}% advance)`);
-  if (sendAdvance) {
-    try {
-      await emailInvoice(createAdvanceInvoice(id));
-    } catch (e) {
-      return { error: e instanceof Error ? e.message : "Could not create invoice." };
-    }
-  }
+  const starting = start && ["design", "decision"].includes(p.stage);
+  if (starting && !p.decided_at) return { error: "The client has to confirm a demo first. Record their choice in step 2." };
+  run("UPDATE projects SET quote_cents = ?, currency = ?, budget_cents = ? WHERE id = ?", amount, currency, amount, id);
+  await audit(me.email, `Set price on project #${id}: ${currency} ${(amount / 100).toFixed(2)}`);
+  if (starting) {
+    setStage(id, "building");
+    await emailStage(id, "building");
+  } else if (p.stage === "design") setStage(id, "decision");
   refresh(id);
-  return { ok: true, msg: sendAdvance ? "Quote saved and advance invoice sent." : "Quote saved." };
+  return { ok: true, msg: starting ? "Price saved. The project is now in Building." : "Price saved." };
 }
 
-export async function sendAdvanceInvoice(fd: FormData) {
-  const me = await requireStaff(["admin", "finance"]);
-  const id = Number(fd.get("project_id"));
-  await emailInvoice(createAdvanceInvoice(id));
-  await audit(me.email, `Sent advance invoice for project #${id}`);
-  refresh(id);
-}
-
-/* ---------- 4–5. Build + temporary live preview ---------- */
-export async function setPreview(_: WfState, fd: FormData): Promise<WfState> {
+/* ---------- 4. Build + tutorial video as proof ---------- */
+export async function sendProof(_: WfState, fd: FormData): Promise<WfState> {
   const me = await requireStaff(["admin", "staff"]);
   const id = Number(fd.get("project_id"));
+  const video = s(fd, "proof_video_url", 500);
   const url = s(fd, "preview_url", 500);
-  if (!/^https?:\/\/\S+$/i.test(url)) return { error: "Enter the preview link (https://…)." };
-  run("UPDATE projects SET preview_url = ?, client_approved_at = NULL WHERE id = ?", url, id);
+  const link = /^https?:\/\/\S+$/i;
+  if (!link.test(video)) return { error: "Paste the tutorial video link (https://…)." };
+  if (url && !link.test(url)) return { error: "The live link must start with https://" };
   const p = getProject(id);
-  if (p && ["building", "advance", "decision", "design"].includes(p.stage)) {
+  if (!p) return { error: "Project not found." };
+  if (["design", "decision"].includes(p.stage)) return { error: "Enter the agreed price and start building first (step 3)." };
+  run("UPDATE projects SET proof_video_url = ?, preview_url = ? WHERE id = ?", video, url || null, id);
+  if (p.stage === "building") {
     setStage(id, "preview");
     await emailStage(id, "preview");
   }
-  await audit(me.email, `Shared live preview for project #${id}`);
+  await audit(me.email, `Sent the tutorial video for project #${id}`);
   refresh(id);
-  return { ok: true, msg: "Preview shared — the client can review and approve it in their portal." };
+  return { ok: true, msg: "Saved. The client can watch the video in their portal and by email." };
 }
 
 /* ---------- 6. Final bill ---------- */
@@ -149,23 +140,22 @@ export async function sendFinalInvoice(fd: FormData) {
   const advancePaid = adv && adv.status !== "void" ? adv.paid : 0;
   const remaining = Math.max(0, (p.quote_cents ?? 0) - advancePaid);
   if (remaining <= 0) {
-    // 100% advance (or an overpayment): there is nothing left to bill.
-    // At the preview stage this just hands the project over — never a zero final invoice.
+    // Old projects that already paid everything: nothing left to bill, just hand over.
     if (p.stage === "preview") {
       setStage(id, "delivered");
-      await audit(me.email, `Marked project #${id} delivered — the advance covered the full price`);
+      await audit(me.email, `Marked project #${id} delivered — already fully paid`);
       refresh(id);
     }
     return;
   }
-  // A normal final bill is only issued once the client has a preview to approve.
-  if (!["preview", "final", "delivered"].includes(p.stage)) return;
+  // The client only gets a bill after the tutorial video that proves the software is built.
+  if (!p.proof_video_url || !["preview", "final", "delivered"].includes(p.stage)) return;
   await emailInvoice(createFinalInvoice(id));
   await audit(me.email, `Sent final invoice for project #${id}`);
   refresh(id);
 }
 
-/** Hand over a project whose advance already covers the full price (preview stage only). */
+/** Hand over an old project that is already fully paid (video stage only). */
 export async function markDelivered(fd: FormData) {
   const me = await requireStaff(["admin", "staff"]);
   const id = Number(fd.get("project_id"));

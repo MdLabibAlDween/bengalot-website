@@ -142,7 +142,7 @@ export default async function Home() {
               </div>
               <div className="absolute right-0 top-12 hidden rounded-2xl border border-line bg-surface/95 p-4 shadow-2xl backdrop-blur sm:block">
                 <p className="flex items-center gap-1.5 text-xs text-emerald-400"><BadgeCheck className="size-3.5" /> {t("home.accepted")}</p>
-                <p className="mt-1 text-sm font-medium">{t("home.depositPaid")}</p>
+                <p className="mt-1 text-sm font-medium">{t("home.proofSent")}</p>
               </div>
             </div>
           </div>

@@ -7,23 +7,21 @@ import { addDays, today } from "./format";
 /**
  * Bengalot project pipeline
  *  design   → free design samples shared with the client (no payment)
- *  decision → client picked a design + customization; agree the quote on WhatsApp
- *  advance  → 10% advance invoice sent (default 10%, editable per project)
- *  building → advance paid, final project in progress
- *  preview  → temporary live preview shared, waiting for client approval
- *  final    → final invoice (remaining amount) sent
+ *  decision → client confirmed a demo + customization; agree the price on WhatsApp
+ *  building → price agreed, project in progress (no advance payment)
+ *  preview  → tutorial video sent as proof that the software is built
+ *  final    → bill for the full price sent (only after the video)
  *  delivered→ final bill paid, project handed over (optionally hosted with a monthly plan)
  */
-export const STAGES = ["design", "decision", "advance", "building", "preview", "final", "delivered"] as const;
+export const STAGES = ["design", "decision", "building", "preview", "final", "delivered"] as const;
 export type Stage = (typeof STAGES)[number];
 
 export const STAGE_INFO: Record<Stage, { label: string; client: string; staff: string }> = {
-  design: { label: "Free designs", client: "We're preparing free design samples for you — no payment needed.", staff: "Upload 2–3 free design samples or demo links, then send the proposal link on WhatsApp." },
-  decision: { label: "Client's choice", client: "Thanks for choosing your design! We'll send your quote on WhatsApp.", staff: "Client picked a design. Agree the final price on WhatsApp, then enter the quote and send the advance invoice." },
-  advance: { label: "Advance", client: "Pay the advance to start building your final project.", staff: "Waiting for the advance payment. The project moves to Building automatically once it's paid." },
-  building: { label: "Building", client: "We're building your final project.", staff: "Build the project. When it's ready, add the temporary live preview link." },
-  preview: { label: "Live preview", client: "Your project is temporarily live — review it and approve when you're happy.", staff: "Client is reviewing the preview. After approval, send the final invoice." },
-  final: { label: "Final bill", client: "Pay the final bill to receive your project.", staff: "Waiting for the final payment. The project is marked delivered automatically once it's paid." },
+  design: { label: "Free demo", client: "We're preparing free design samples for you — no payment needed.", staff: "Upload 2–3 free design samples or demo links, then send the proposal link on WhatsApp." },
+  decision: { label: "Client's choice", client: "Thanks for choosing your design! We'll agree the final price with you on WhatsApp, then start building. No advance payment.", staff: "Agree the final price on WhatsApp, then enter it and start building. No advance payment." },
+  building: { label: "Building", client: "We're building your project. There's nothing to pay until you've seen it working.", staff: "Build the project. When it's ready, record a tutorial video and add its link." },
+  preview: { label: "Proof video", client: "Your software is ready. Watch the tutorial video, then continue to payment.", staff: "The client has the tutorial video. Send the bill, or wait for them to continue to payment in the portal." },
+  final: { label: "Payment", client: "Pay the bill to receive your project.", staff: "Waiting for the payment. The project is marked delivered automatically once it's paid." },
   delivered: { label: "Delivered", client: "Your project is delivered. 🎉", staff: "Delivered. Offer hosting & management (monthly plan) if the client wants it." },
 };
 
@@ -37,12 +35,12 @@ export type ProjectRow = {
   stage: Stage;
   quote_cents: number | null;
   currency: string;
-  advance_percent: number;
   proposal_token: string | null;
   chosen_design_id: number | null;
   customization: string | null;
   decided_at: string | null;
   preview_url: string | null;
+  proof_video_url: string | null;
   live_url: string | null;
   client_approved_at: string | null;
   advance_invoice_id: number | null;
@@ -55,7 +53,7 @@ export const getProject = (id: number) => get<ProjectRow>("SELECT * FROM project
 export const getDesigns = (projectId: number) => all<Design>("SELECT * FROM project_designs WHERE project_id = ? ORDER BY id", projectId);
 
 export function setStage(projectId: number, stage: Stage) {
-  const status = stage === "delivered" ? "completed" : stage === "preview" ? "review" : stage === "design" || stage === "decision" || stage === "advance" ? "planning" : "in_progress";
+  const status = stage === "delivered" ? "completed" : stage === "preview" ? "review" : stage === "design" || stage === "decision" ? "planning" : "in_progress";
   run("UPDATE projects SET stage = ?, status = ?, progress = MAX(progress, ?) WHERE id = ?", stage, status, Math.round((STAGES.indexOf(stage) / (STAGES.length - 1)) * 100), projectId);
 }
 
@@ -96,33 +94,7 @@ export function createInvoice(n: NewInvoice) {
   return id;
 }
 
-/** Advance invoice (default 10% of the agreed quote). Moves the project to "advance". */
-export function createAdvanceInvoice(projectId: number) {
-  return tx(() => {
-    const p = getProject(projectId);
-    if (!p) throw new Error("Project not found");
-    if (!p.quote_cents) throw new Error("Enter the agreed quote first.");
-    if (p.advance_invoice_id) {
-      const existing = getInvoice(p.advance_invoice_id);
-      if (existing && existing.status !== "void") return p.advance_invoice_id;
-    }
-    const amount = Math.round((p.quote_cents * p.advance_percent) / 100);
-    const id = createInvoice({
-      clientId: p.client_id,
-      projectId,
-      kind: "advance",
-      currency: p.currency,
-      dueInDays: 3,
-      items: [{ description: `${p.name} — ${p.advance_percent}% advance to start the final project`, quantity: 1, unit_cents: amount }],
-      notes: `Advance payment (${p.advance_percent}%) on the agreed project price. The remaining amount is billed after you approve the final project.`,
-    });
-    run("UPDATE projects SET advance_invoice_id = ? WHERE id = ?", id, projectId);
-    setStage(projectId, "advance");
-    return id;
-  });
-}
-
-/** Final invoice = agreed quote minus the advance. Moves the project to "final". */
+/** The bill = agreed price (minus an advance, on old projects that paid one). Moves the project to "final". */
 export function createFinalInvoice(projectId: number) {
   return tx(() => {
     const p = getProject(projectId);
@@ -143,9 +115,9 @@ export function createFinalInvoice(projectId: number) {
       dueInDays: 7,
       items: [
         { description: `${p.name} — agreed project price`, quantity: 1, unit_cents: p.quote_cents },
-        ...(advancePaid ? [{ description: "Less: advance already paid", quantity: 1, unit_cents: -advancePaid }] : []),
+        ...(advancePaid ? [{ description: "Less: already paid", quantity: 1, unit_cents: -advancePaid }] : []),
       ],
-      notes: `Final bill. Remaining amount: ${(remaining / 100).toFixed(2)} ${p.currency}. Pay to receive your project.`,
+      notes: `Project bill. Amount: ${(remaining / 100).toFixed(2)} ${p.currency}. Pay to receive your project.`,
     });
     run("UPDATE projects SET final_invoice_id = ? WHERE id = ?", id, projectId);
     setStage(projectId, "final");
@@ -159,7 +131,6 @@ export function onInvoicePaid(invoiceId: number) {
   if (!inv || inv.balance > 0 || !inv.project_id) return;
   const p = getProject(inv.project_id);
   if (!p) return;
-  if (inv.kind === "advance" && ["decision", "advance"].includes(p.stage)) setStage(p.id, "building");
   if (inv.kind === "final" && p.stage !== "delivered") setStage(p.id, "delivered");
 }
 

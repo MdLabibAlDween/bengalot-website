@@ -2,7 +2,7 @@
 
 import { useActionState, useState } from "react";
 import { Check, Copy, Loader2, Upload } from "lucide-react";
-import { addDesign, saveQuote, setPreview, startHostingPlan, type WfState } from "./workflow-actions";
+import { addDesign, saveQuote, sendProof, startHostingPlan, type WfState } from "./workflow-actions";
 import { btnPrimary, btnSecondary } from "@/components/app/styles";
 import { cx } from "@/lib/format";
 
@@ -35,49 +35,49 @@ export function DesignForm({ projectId }: { projectId: number }) {
   );
 }
 
-export function QuoteForm({ projectId, quote, currency, pct, locked, canSendAdvance }: { projectId: number; quote: number | null; currency: string; pct: number; locked: boolean; canSendAdvance: boolean }) {
+export function QuoteForm({ projectId, quote, currency, locked, canStart }: { projectId: number; quote: number | null; currency: string; locked: boolean; canStart: boolean }) {
   const [state, action, pending] = useActionState(saveQuote, null);
   const [amount, setAmount] = useState(quote ? String(quote / 100) : "");
-  const [percent, setPercent] = useState(String(pct));
   const [cur, setCur] = useState(currency);
-  const adv = (Number(amount) || 0) * (Number(percent) || 0) / 100;
-  const fmt = (v: number) => new Intl.NumberFormat("en-US", { style: "currency", currency: cur, maximumFractionDigits: 2 }).format(v);
   return (
     <form action={action} className="space-y-3 p-4">
       <input type="hidden" name="project_id" value={projectId} />
       <div className="grid grid-cols-[90px_1fr] gap-2">
-        <select name="currency" value={cur} onChange={(e) => setCur(e.target.value)} className="input">
+        <select name="currency" aria-label="Currency" value={cur} onChange={(e) => setCur(e.target.value)} className="input" disabled={locked}>
           {["BDT", "USD", "EUR", "GBP"].map((c) => <option key={c}>{c}</option>)}
         </select>
-        <input name="quote" inputMode="decimal" value={amount} onChange={(e) => setAmount(e.target.value)} placeholder="Agreed project price" className="input" disabled={locked} />
+        <input name="quote" aria-label="Agreed project price" inputMode="decimal" value={amount} onChange={(e) => setAmount(e.target.value)} placeholder="Agreed project price" className="input" disabled={locked} />
       </div>
-      <div className="flex items-center gap-2 text-sm">
-        <label className="text-muted" htmlFor={`pct-${projectId}`}>Advance</label>
-        <input id={`pct-${projectId}`} name="advance_percent" type="number" min={0} max={100} step="0.5" value={percent} onChange={(e) => setPercent(e.target.value)} className="input !w-20" disabled={locked} />
-        <span className="text-muted">% = <span className="font-medium text-ink">{fmt(adv)}</span></span>
-      </div>
-      {locked && <p className="text-xs text-muted">Advance invoice already sent — void it in Invoices to change the price.</p>}
+      <p className="text-xs text-muted">{locked ? "The bill is already sent. Void it in Invoices to change the price." : "No advance payment. The client is billed after you send the tutorial video."}</p>
       <Msg s={state} />
       {!locked && (
         <div className="flex flex-wrap gap-2">
-          {canSendAdvance && <button name="send_advance" value="1" disabled={pending} className={btnPrimary}>{pending && <Loader2 className="size-4 animate-spin" />} Save & send {percent || 0}% advance invoice</button>}
-          <button name="send_advance" value="0" disabled={pending} className={btnSecondary}>{canSendAdvance ? "Save quote only" : "Save quote"}</button>
+          {canStart && <button name="start" value="1" disabled={pending} className={btnPrimary}>{pending && <Loader2 className="size-4 animate-spin" />} Save & start building</button>}
+          <button name="start" value="0" disabled={pending} className={btnSecondary}>Save price{canStart ? " only" : ""}</button>
         </div>
       )}
     </form>
   );
 }
 
-export function PreviewForm({ projectId, url }: { projectId: number; url: string | null }) {
-  const [state, action, pending] = useActionState(setPreview, null);
+export function ProofForm({ projectId, video, url }: { projectId: number; video: string | null; url: string | null }) {
+  const [state, action, pending] = useActionState(sendProof, null);
+  const [v, setV] = useState(video ?? "");
+  const [u, setU] = useState(url ?? "");
   return (
-    <form action={action} className="space-y-2 p-4">
+    <form action={action} className="space-y-3 p-4">
       <input type="hidden" name="project_id" value={projectId} />
-      <div className="flex gap-2">
-        <input name="preview_url" type="url" defaultValue={url ?? ""} placeholder="https://preview.clientsite.com" className="input flex-1" />
-        <button disabled={pending} className={btnPrimary}>{url ? "Update" : "Share preview"}</button>
+      <div>
+        <label className="label" htmlFor="proof-video">Tutorial video link</label>
+        <input id="proof-video" name="proof_video_url" type="url" required value={v} onChange={(e) => setV(e.target.value)} placeholder="https://youtu.be/…" className="input" />
+        <p className="mt-1 text-xs text-muted">Record the finished software working and show how to use it. An unlisted YouTube or shared Google Drive link works well.</p>
+      </div>
+      <div>
+        <label className="label" htmlFor="proof-live">Live link to try it (optional)</label>
+        <input id="proof-live" name="preview_url" type="url" value={u} onChange={(e) => setU(e.target.value)} placeholder="https://preview.clientsite.com" className="input" />
       </div>
       <Msg s={state} />
+      <button disabled={pending} className={btnPrimary}>{pending && <Loader2 className="size-4 animate-spin" />} {video ? "Update video" : "Send video to client"}</button>
     </form>
   );
 }

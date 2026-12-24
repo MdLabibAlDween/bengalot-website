@@ -13,10 +13,10 @@ This guide explains how clients and staff use the platform, how to edit website 
 | 1. Discover | Visits the site (English or বাংলা), sees plans from ৳15,000 (each service has its own prices), tries the estimator on /pricing | Nothing stored yet |
 | 2. Ask | Taps **Get a quote on WhatsApp** or fills the brief on /contact | WhatsApp opens with a pre-filled message; the form also creates a **lead** |
 | 3. Free designs | Opens the private proposal link you send, picks a design and writes the changes they want | Project moves to *Client's choice*; you get an email |
-| 4. Pay 10% advance | Gets an emailed invoice + a portal login on WhatsApp → **/login → Invoices → Pay** (bKash / Nagad / Rocket / card via ZiniPay) | Paid → project moves to *Building* automatically, receipt emailed |
-| 5. Preview | Opens the temporary live preview link | — |
-| 6. Approve | Clicks **Approve** in the portal | Final invoice (price − advance) is created and emailed |
-| 7. Pay the rest | Pays the final invoice | Project → *Delivered* |
+| 4. Build | Nothing to pay. Agrees the price on WhatsApp and follows progress in the portal (**/login**) | You press **Save & start building**; the client gets an email |
+| 5. Proof video | Watches the tutorial video that shows the finished software working (and can try the live link if you add one) | Emailed automatically; you can also send it on WhatsApp |
+| 6. Continue to payment | Presses **I've watched it, continue to payment** in the portal | The bill (full price) is created and emailed |
+| 7. Pay | Pays the bill (bKash / Nagad / Rocket / card via ZiniPay) | Project → *Delivered* |
 | 8. Optional hosting | Monthly plan: ৳500 / ৳800 / ৳1,000 (Basic / Medium / Large project) | Monthly invoices + renewal / "site may go offline" reminder emails |
 
 Clients outside Bangladesh pay by international bank transfer (email support@bengalot.com); you record the payment in the admin.
@@ -33,11 +33,11 @@ Staff sign in at **/admin** (login page `/admin/login`). Clients use a separate 
 | Quick samples (no client or project needed) | **Send samples** | Upload PDFs / images / demo links once → tick the ones to send → enter the customer's name and WhatsApp number → **Create link** → **Send on WhatsApp**. Their choice and what they want added or left out appear on the same page (and by email) |
 | 2. Free designs | Project → **Step 1** | Upload images / PDFs or demo links → **Create private proposal link** → send it on WhatsApp |
 | 3. Client's choice | **Step 2** | Filled in automatically when the client picks; or record it yourself → **Save choice** |
-| 4. Quote + advance | **Step 3** | Enter the agreed price → **Save & send 10% advance invoice** |
+| 4. Price + start | **Step 3** | Enter the agreed price → **Save & start building**. No advance payment |
 | 5. Portal login | **Clients → (client) → Portal access** | **Create portal login** → **Send login on WhatsApp** (password shown once; **Reset password** later) |
 | 6. Payment | Automatic with ZiniPay | Cash / bKash to you / bank: open the invoice → **Record payment** |
-| 7. Preview | **Step 4** | Paste the temporary live link → **Share preview** |
-| 8. Final bill | **Step 5** | Created automatically when the client approves (or **Send final invoice**). Add the **Live URL** after launch |
+| 7. Proof video | **Step 4** | Paste the tutorial video link (and a live link if you have one) → **Send video to client** → **Send video on WhatsApp** |
+| 8. Bill | **Step 5** | Created when the client continues to payment (or **Send bill**, available only after the video). Add the **Live URL** after launch |
 | 9. Hosting (optional) | **Step 6** | Pick Basic / Medium / Large → **Start monthly plan**. Manage all plans in **Monthly plans** |
 | 10. Prices & text | **Site content → Prices (all services)** and other groups | Edit in English + Bangla; saves go live immediately |
 

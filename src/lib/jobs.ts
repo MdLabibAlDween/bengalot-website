@@ -33,7 +33,7 @@ export async function afterPayment(invoiceId: number, amountCents: number) {
   const inv = getInvoice(invoiceId);
   if (inv?.project_id) {
     const p = getProject(inv.project_id);
-    if (p && (p.stage === "building" || p.stage === "delivered")) await emailStage(p.id, p.stage);
+    if (p?.stage === "delivered") await emailStage(p.id, p.stage);
   }
 }
 

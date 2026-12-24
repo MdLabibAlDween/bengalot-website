@@ -20,7 +20,7 @@ export default async function NewInvoice({ searchParams }: PageProps<"/admin/inv
     <>
       <PageHeader
         title="New invoice"
-        desc={quoted ? "Pre-filled with the 10% advance of the quote agreed on WhatsApp — adjust as needed." : "Invoice numbers are assigned automatically (BSA-YYYY-0001)."}
+        desc={quoted ? "Pre-filled with the full price agreed on WhatsApp. Send it after the client has the tutorial video." : "Invoice numbers are assigned automatically (BSA-YYYY-0001)."}
       />
       <InvoiceForm
         clients={clients}
@@ -29,13 +29,13 @@ export default async function NewInvoice({ searchParams }: PageProps<"/admin/inv
           client_id: Number(sp.client) || undefined,
           project_id: projectId,
           issue_date: today(),
-          due_date: addDays(today(), quoted ? 3 : 14),
+          due_date: addDays(today(), quoted ? 7 : 14),
           currency: quoted?.quote_currency ?? project?.currency ?? "BDT",
           tax_rate: 0,
           discount: 0,
-          notes: quoted ? `10% advance as agreed on WhatsApp. ${quoted.quote_note ?? ""}`.trim() : "Thank you for your business!",
+          notes: quoted ? `Full project price as agreed on WhatsApp. ${quoted.quote_note ?? ""}`.trim() : "Thank you for your business!",
           items: quoted
-            ? [{ description: `${serviceName(quoted.service)} — 10% advance (total quote ${(quoted.quote_cents! / 100).toLocaleString("en-IN")} ${quoted.quote_currency})`, quantity: 1, unit: Math.round(quoted.quote_cents! / 10) / 100 }]
+            ? [{ description: `${serviceName(quoted.service)} — agreed project price`, quantity: 1, unit: quoted.quote_cents! / 100 }]
             : [],
         }}
       />

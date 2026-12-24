@@ -19,6 +19,6 @@ export async function chooseDesign(_: ChoiceState, fd: FormData): Promise<Choice
   run("UPDATE projects SET chosen_design_id = ?, customization = ?, decided_at = datetime('now') WHERE id = ?", d.id, note || null, p.id);
   if (p.stage === "design") setStage(p.id, "decision");
   run("INSERT INTO audit_log (user_email, action) VALUES (?, ?)", "client (proposal link)", `Client chose "${d.title}" for project #${p.id}`);
-  await notifyStaff(`Client chose a design: ${p.name}`, `The client picked “${d.title}”.${note ? `\n\nCustomization:\n${note}` : ""}\n\nNext: agree the final quote on WhatsApp and send the advance invoice.`, `/admin/projects/${p.id}`);
+  await notifyStaff(`Client chose a design: ${p.name}`, `The client picked “${d.title}”.${note ? `\n\nCustomization:\n${note}` : ""}\n\nNext: agree the final price on WhatsApp, then start building.`, `/admin/projects/${p.id}`);
   return { ok: true };
 }

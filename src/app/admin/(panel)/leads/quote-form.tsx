@@ -23,9 +23,9 @@ export function QuoteForm({
       String(fd.get("note") || "").trim(),
       ``,
       `💰 Price: ${fmt}`,
-      `Payment: only 10% advance to start the final project — the rest after you approve the live preview. Pay online via ZiniPay (bKash, Nagad, Rocket, card).`,
+      `Payment: no advance. We build it first and send you a tutorial video of the finished software. You pay after that, online via ZiniPay (bKash, Nagad, Rocket, card).`,
       ``,
-      `Reply "Confirm" and we'll send the 10% advance invoice and start right away.`,
+      `Reply "Confirm" and we'll start building right away.`,
     ].filter((l, i, a) => !(l === "" && a[i - 1] === "")).join("\n");
     window.open(`https://wa.me/${digits}?text=${encodeURIComponent(msg)}`, "_blank", "noopener");
   };

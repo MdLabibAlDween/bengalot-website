@@ -147,7 +147,7 @@ function init(): DatabaseSync {
   addColumn("leads", "quote_note", "TEXT");
   addColumn("leads", "quoted_at", "TEXT");
 
-  // ---- Project pipeline: free designs → choice → 10% advance → build → preview → final bill → hosting ----
+  // ---- Project pipeline: free demo → choice + price → build → proof video → bill → hosting (no advance payment) ----
   addColumn("projects", "stage", "TEXT NOT NULL DEFAULT 'design'");
   addColumn("projects", "quote_cents", "INTEGER");
   addColumn("projects", "currency", "TEXT NOT NULL DEFAULT 'BDT'");
@@ -157,6 +157,7 @@ function init(): DatabaseSync {
   addColumn("projects", "customization", "TEXT");
   addColumn("projects", "decided_at", "TEXT");
   addColumn("projects", "preview_url", "TEXT");
+  addColumn("projects", "proof_video_url", "TEXT");
   addColumn("projects", "live_url", "TEXT");
   addColumn("projects", "client_approved_at", "TEXT");
   addColumn("projects", "advance_invoice_id", "INTEGER");
@@ -164,6 +165,12 @@ function init(): DatabaseSync {
   addColumn("invoices", "kind", "TEXT NOT NULL DEFAULT 'other'");
   addColumn("invoices", "subscription_id", "INTEGER");
   addColumn("invoices", "period", "TEXT");
+  // Advance payments were removed: projects waiting for one go straight to building and the unpaid advance bill is voided.
+  // (Advances already paid stay on record and are deducted from the project's bill.)
+  db.exec(`
+    UPDATE invoices SET status = 'void' WHERE kind = 'advance' AND status NOT IN ('paid','void') AND NOT EXISTS (SELECT 1 FROM payments p WHERE p.invoice_id = invoices.id);
+    UPDATE projects SET stage = 'building', status = 'in_progress' WHERE stage = 'advance';
+  `);
   // support tickets as conversations
   addColumn("tickets", "category", "TEXT NOT NULL DEFAULT 'question'");
   addColumn("tickets", "project_id", "INTEGER");

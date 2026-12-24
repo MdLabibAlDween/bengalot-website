@@ -2,7 +2,7 @@ import { Check } from "lucide-react";
 import { STAGES, STAGE_INFO, type Stage } from "@/lib/workflow";
 import { cx } from "@/lib/format";
 
-/** Compact horizontal tracker of the 7 project stages (scrolls on small screens). */
+/** Compact horizontal tracker of the project stages (scrolls on small screens). */
 export function StageTracker({ stage }: { stage: Stage }) {
   const idx = STAGES.indexOf(stage);
   return (

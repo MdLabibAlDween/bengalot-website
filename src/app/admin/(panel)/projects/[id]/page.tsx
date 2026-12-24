@@ -12,8 +12,8 @@ import { siteOrigin } from "@/lib/origin";
 import { waTo } from "@/lib/whatsapp";
 import { addMilestone, toggleMilestone } from "../../actions";
 import { requireStaff } from "@/lib/auth";
-import { createShareLink, markDelivered, overrideStage, recordChoice, removeDesign, sendAdvanceInvoice, sendFinalInvoice, setLiveUrl } from "./workflow-actions";
-import { CopyLink, DesignForm, HostingForm, PreviewForm, QuoteForm } from "./pipeline-forms";
+import { createShareLink, markDelivered, overrideStage, recordChoice, removeDesign, sendFinalInvoice, setLiveUrl } from "./workflow-actions";
+import { CopyLink, DesignForm, HostingForm, ProofForm, QuoteForm } from "./pipeline-forms";
 import { hostingTiers } from "@/lib/hosting";
 
 type P = ProjectRow & { company: string; contact_name: string; phone: string | null; budget_cents: number; start_date: string | null; due_date: string | null; description: string | null };
@@ -46,6 +46,7 @@ export default async function ProjectDetail({ params }: PageProps<"/admin/projec
   const designs = getDesigns(id);
   const ms = all<{ id: number; title: string; due_date: string | null; done: number }>("SELECT * FROM milestones WHERE project_id = ? ORDER BY due_date, id", id);
   const invoices = listInvoices(p.client_id).filter((i) => i.project_id === id);
+  // only old projects have an advance; whatever they paid is deducted from the bill
   const adv = p.advance_invoice_id ? getInvoice(p.advance_invoice_id) : null;
   const fin = p.final_invoice_id ? getInvoice(p.final_invoice_id) : null;
   const sub = get<Subscription>("SELECT * FROM subscriptions WHERE project_id = ? AND status != 'cancelled' ORDER BY id DESC", id);
@@ -56,11 +57,15 @@ export default async function ProjectDetail({ params }: PageProps<"/admin/projec
   const waDesigns = proposalUrl
     ? waTo(p.phone, `Hi ${first}! 👋 Your free design samples for ${p.name} are ready.\n\nHave a look and pick the one you like — you can also tell us what to change:\n${proposalUrl}\n\nNo payment needed at this stage 😊`)
     : null;
+  const waProof = p.proof_video_url
+    ? waTo(p.phone, `Hi ${first}! 👋 ${p.name} is ready.\n\nThis tutorial video shows your finished software working:\n${p.proof_video_url}${p.preview_url ? `\n\nTry it yourself: ${p.preview_url}` : ""}\n\nAfter you've watched it, you can pay here and we'll hand it over: ${origin}/portal/projects`)
+    : null;
   const money2 = (c: number | null | undefined) => money(c ?? 0, p.currency);
   const step = (i: number) => ({ active: stageIdx === i, done: stageIdx > i });
   const isActive = (s: string) => p.stage === s;
   const advancePaid = adv && adv.status !== "void" ? adv.paid : 0;
   const remaining = Math.max(0, (p.quote_cents ?? 0) - advancePaid);
+  const canBill = stageIdx >= 3 && !!p.proof_video_url;
 
   return (
     <>
@@ -96,7 +101,7 @@ export default async function ProjectDetail({ params }: PageProps<"/admin/projec
       <div className="grid gap-6 xl:grid-cols-3">
         <div className="space-y-6 xl:col-span-2">
           {/* 1. FREE DESIGNS */}
-          <StepCard n={1} title="Free design samples (no payment)" {...step(0)}>
+          <StepCard n={1} title="Free demo & design samples" {...step(0)}>
             {designs.length > 0 ? (
               <div className="grid gap-3 p-4 sm:grid-cols-2 lg:grid-cols-3">
                 {designs.map((d) => (
@@ -147,7 +152,7 @@ export default async function ProjectDetail({ params }: PageProps<"/admin/projec
           </StepCard>
 
           {/* 2. CLIENT'S DECISION */}
-          <StepCard n={2} title="Client's choice & customization" {...step(1)}>
+          <StepCard n={2} title="Client confirms the demo" active={isActive("decision") && !p.decided_at} done={!!p.decided_at}>
             <div className="space-y-3 p-4 text-sm">
               {p.decided_at ? (
                 <div className="rounded-xl border border-brand-2/30 bg-brand-2/5 p-3">
@@ -171,46 +176,33 @@ export default async function ProjectDetail({ params }: PageProps<"/admin/projec
             </div>
           </StepCard>
 
-          {/* 3. QUOTE + ADVANCE */}
-          <StepCard n={3} title={`Final quote & ${p.advance_percent}% advance`} {...step(2)}>
-            <QuoteForm projectId={id} quote={p.quote_cents} currency={p.currency} pct={p.advance_percent} locked={!!adv && adv.status !== "void"} canSendAdvance={canInvoice} />
-            {adv && (
-              <div className="flex flex-wrap items-center gap-3 border-t border-line px-4 py-3 text-sm">
-                {canInvoice ? <Link href={`/admin/invoices/${adv.id}`} className="font-medium hover:text-brand">{adv.number}</Link> : <span className="font-medium">{adv.number}</span>}
-                <span className="tabular-nums">{money2(adv.total)}</span>
-                <Badge status={adv.displayStatus} />
-                {adv.balance > 0 && <span className="text-xs text-muted">Client pays in the portal with ZiniPay — project moves to Building automatically.</span>}
+          {/* 3. PRICE + START */}
+          <StepCard n={3} title="Agree the price & start building" active={isActive("decision") && !!p.decided_at} done={stageIdx > 1}>
+            <QuoteForm key={`${p.quote_cents}-${p.stage}`} projectId={id} quote={p.quote_cents} currency={p.currency} locked={!!fin && fin.status !== "void"} canStart={stageIdx < 2} />
+          </StepCard>
+
+          {/* 4. BUILD + PROOF VIDEO */}
+          <StepCard n={4} title="Build it & send the tutorial video" active={isActive("building") || (isActive("preview") && !p.proof_video_url)} done={stageIdx > 2 && !!p.proof_video_url}>
+            {stageIdx < 2 ? (
+              <p className="p-4 text-sm text-muted">Start building first (step 3).</p>
+            ) : (
+              canManageProject && <ProofForm key={p.proof_video_url ?? ""} projectId={id} video={p.proof_video_url} url={p.preview_url} />
+            )}
+            {p.proof_video_url && (
+              <div className="flex flex-wrap items-center gap-2 border-t border-line px-4 py-3 text-sm">
+                <a href={p.proof_video_url} target="_blank" rel="noreferrer" className={btnSecondary}><ExternalLink className="size-4" /> Watch video</a>
+                {waProof ? (
+                  <a href={waProof} target="_blank" rel="noreferrer" className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-[#25D366] px-3.5 text-sm font-medium text-[#04210f]">Send video on WhatsApp</a>
+                ) : (
+                  <span className="text-xs text-amber-300/80">Add the client&apos;s phone to send on WhatsApp</span>
+                )}
+                {p.client_approved_at && <span className="text-emerald-400">✓ Client confirmed the video on {date(p.client_approved_at)}</span>}
               </div>
             )}
-            {!adv && p.quote_cents && canInvoice && (
-              <form action={sendAdvanceInvoice} className="border-t border-line px-4 py-3">
-                <input type="hidden" name="project_id" value={id} />
-                <button className={btnPrimary}>Send {p.advance_percent}% advance invoice</button>
-              </form>
-            )}
-            {!portalUser && p.quote_cents && (
-              <p className="border-t border-line px-4 py-3 text-xs text-amber-300/80">
-                The client has no portal login yet — <Link href={`/admin/clients/${p.client_id}`} className="underline">create it</Link> so they can pay online.
-              </p>
-            )}
           </StepCard>
 
-          {/* 4–5. BUILD + PREVIEW */}
-          <StepCard n={4} title="Build & temporary live preview" {...{ active: isActive("building") || isActive("preview"), done: stageIdx > 4 }}>
-            {canManageProject && <PreviewForm projectId={id} url={p.preview_url} />}
-            {p.preview_url && (
-              <p className="border-t border-line px-4 py-3 text-sm">
-                {p.client_approved_at ? (
-                  <span className="text-emerald-400">✓ Client approved the final project on {date(p.client_approved_at)}</span>
-                ) : (
-                  <span className="text-muted">Waiting for the client to approve in their portal. You can also send the final bill manually below.</span>
-                )}
-              </p>
-            )}
-          </StepCard>
-
-          {/* 6. FINAL BILL */}
-          <StepCard n={5} title="Final bill & handover" {...step(5)}>
+          {/* 5. BILL */}
+          <StepCard n={5} title="Bill & handover" active={isActive("final") || (isActive("preview") && !!p.proof_video_url)} done={stageIdx > 4}>
             <div className="space-y-3 p-4 text-sm">
               {fin ? (
                 <div className="flex flex-wrap items-center gap-3">
@@ -221,14 +213,14 @@ export default async function ProjectDetail({ params }: PageProps<"/admin/projec
               ) : p.quote_cents ? (
                 remaining <= 0 ? (
                   <div>
-                    <p className="text-muted">The advance covers the full project price — no final invoice is needed.</p>
+                    <p className="text-muted">This project is already fully paid. No bill is needed.</p>
                     {p.stage === "preview" && canManageProject ? (
                       <form action={markDelivered} className="mt-3">
                         <input type="hidden" name="project_id" value={id} />
                         <button className={btnPrimary}>Mark delivered</button>
                       </form>
                     ) : p.stage !== "preview" ? (
-                      <p className="mt-2 text-xs text-muted">Share the temporary preview first, then mark the project delivered.</p>
+                      <p className="mt-2 text-xs text-muted">Send the tutorial video first, then mark the project delivered.</p>
                     ) : (
                       <p className="mt-2 text-xs text-muted">Ask an admin or staff member to mark this project delivered.</p>
                     )}
@@ -236,15 +228,20 @@ export default async function ProjectDetail({ params }: PageProps<"/admin/projec
                 ) : canInvoice ? (
                   <form action={sendFinalInvoice}>
                     <input type="hidden" name="project_id" value={id} />
-                    <p className="mb-3 text-muted">Bills the remaining {money2(remaining)} (price {money2(p.quote_cents)} minus advance paid {money2(advancePaid)}).</p>
-                    <button className={btnPrimary} disabled={stageIdx < 4}>Send final invoice</button>
-                    {stageIdx < 4 && <p className="mt-2 text-xs text-muted">The final bill is issued after the client has a live preview to approve.</p>}
+                    <p className="mb-3 text-muted">Bills {money2(remaining)}{advancePaid > 0 && ` (price ${money2(p.quote_cents)} minus ${money2(advancePaid)} already paid)`}.</p>
+                    <button className={btnPrimary} disabled={!canBill}>Send bill</button>
+                    {!canBill && <p className="mt-2 text-xs text-muted">Send the tutorial video first. The client only pays after seeing it.</p>}
                   </form>
                 ) : (
-                  <p className="text-muted">The remaining {money2(remaining)} is billed after the client approves the live preview.</p>
+                  <p className="text-muted">{money2(remaining)} is billed after the client has the tutorial video.</p>
                 )
               ) : (
-                <p className="text-muted">Set the quote first.</p>
+                <p className="text-muted">Set the price first.</p>
+              )}
+              {!portalUser && p.quote_cents && (
+                <p className="text-xs text-amber-300/80">
+                  The client has no portal login yet — <Link href={`/admin/clients/${p.client_id}`} className="underline">create it</Link> so they can pay online.
+                </p>
               )}
               {canManageProject && (
                 <form action={setLiveUrl} className="flex gap-2 border-t border-line pt-3">
@@ -278,10 +275,10 @@ export default async function ProjectDetail({ params }: PageProps<"/admin/projec
             <dl className="space-y-2 p-5 text-sm">
               <div className="flex justify-between"><dt className="text-muted">Stage</dt><dd className="font-medium">{STAGE_INFO[p.stage].label}</dd></div>
               <div className="flex justify-between"><dt className="text-muted">Project price</dt><dd className="tabular-nums">{p.quote_cents ? money2(p.quote_cents) : "—"}</dd></div>
-              {canInvoice && <div className="flex justify-between"><dt className="text-muted">Advance ({p.advance_percent}%)</dt><dd className="tabular-nums">{adv ? `${money2(adv.paid)} / ${money2(adv.total)}` : "—"}</dd></div>}
-              {canInvoice && <div className="flex justify-between"><dt className="text-muted">Final bill</dt><dd className="tabular-nums">{fin ? `${money2(fin.paid)} / ${money2(fin.total)}` : "—"}</dd></div>}
+              {canInvoice && advancePaid > 0 && <div className="flex justify-between"><dt className="text-muted">Already paid</dt><dd className="tabular-nums">{money2(advancePaid)}</dd></div>}
+              {canInvoice && <div className="flex justify-between"><dt className="text-muted">Bill</dt><dd className="tabular-nums">{fin ? `${money2(fin.paid)} / ${money2(fin.total)}` : "—"}</dd></div>}
               <div className="flex justify-between"><dt className="text-muted">Portal login</dt><dd>{portalUser ? <span className="text-emerald-400">active</span> : <Link href={`/admin/clients/${p.client_id}`} className="text-brand hover:underline">create</Link>}</dd></div>
-              {p.preview_url && <div className="flex justify-between gap-2"><dt className="text-muted">Preview</dt><dd className="truncate"><a href={p.preview_url} target="_blank" rel="noreferrer" className="text-brand hover:underline">{p.preview_url.replace(/^https?:\/\//, "")}</a></dd></div>}
+              {p.preview_url && <div className="flex justify-between gap-2"><dt className="text-muted">Live link</dt><dd className="truncate"><a href={p.preview_url} target="_blank" rel="noreferrer" className="text-brand hover:underline">{p.preview_url.replace(/^https?:\/\//, "")}</a></dd></div>}
               {p.live_url && <div className="flex justify-between gap-2"><dt className="text-muted">Live</dt><dd className="truncate"><a href={p.live_url} target="_blank" rel="noreferrer" className="text-brand hover:underline">{p.live_url.replace(/^https?:\/\//, "")}</a></dd></div>}
             </dl>
           </Panel>

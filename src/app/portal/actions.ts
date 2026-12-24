@@ -11,14 +11,14 @@ import { getSessionByRef, newRef, recordGatewayPayment } from "@/lib/payments";
 import { afterPayment } from "@/lib/jobs";
 import { addTicketMessage, isCategory, TICKET_PRIORITIES } from "@/lib/tickets";
 
-/** Client approves the temporary live preview → final bill is created and emailed. */
+/** The client has seen the tutorial video and continues to payment → the bill is created and emailed. */
 export async function approvePreview(fd: FormData) {
   const s = await requireClient();
   const id = Number(fd.get("project_id"));
-  const p = get<{ id: number; client_id: number; name: string; stage: string; preview_url: string | null }>("SELECT id, client_id, name, stage, preview_url FROM projects WHERE id = ?", id);
-  if (!p || p.client_id !== s.clientId || p.stage !== "preview" || !p.preview_url) return;
+  const p = get<{ id: number; client_id: number; name: string; stage: string; proof_video_url: string | null }>("SELECT id, client_id, name, stage, proof_video_url FROM projects WHERE id = ?", id);
+  if (!p || p.client_id !== s.clientId || p.stage !== "preview" || !p.proof_video_url) return;
   run("UPDATE projects SET client_approved_at = datetime('now') WHERE id = ?", id);
-  run("INSERT INTO audit_log (user_email, action) VALUES (?, ?)", s.email, `Client approved the final project "${p.name}"`);
+  run("INSERT INTO audit_log (user_email, action) VALUES (?, ?)", s.email, `Client confirmed the tutorial video of "${p.name}"`);
   const project = get<{ quote_cents: number | null; advance_invoice_id: number | null }>("SELECT quote_cents, advance_invoice_id FROM projects WHERE id = ?", id);
   const advance = project?.advance_invoice_id ? getInvoice(project.advance_invoice_id) : null;
   const advancePaid = advance && advance.status !== "void" ? advance.paid : 0;
@@ -30,7 +30,7 @@ export async function approvePreview(fd: FormData) {
     await emailStage(id, "delivered");
     await notifyStaff(
       `Client approved: ${p.name}`,
-      "The client approved the live preview. The advance covered the full quote, so no final invoice was needed and the project was marked Delivered.",
+      "The client confirmed the tutorial video. The project was already fully paid, so it was marked Delivered.",
       `/admin/projects/${id}`,
     );
     revalidatePath("/portal", "layout");
@@ -38,7 +38,7 @@ export async function approvePreview(fd: FormData) {
   }
   const invId = createFinalInvoice(id);
   await emailInvoice(invId);
-  await notifyStaff(`Client approved: ${p.name}`, "The client approved the live preview. The final invoice was created and emailed automatically.", `/admin/projects/${id}`);
+  await notifyStaff(`Client approved: ${p.name}`, "The client confirmed the tutorial video. The bill was created and emailed automatically.", `/admin/projects/${id}`);
   revalidatePath("/portal", "layout");
   redirect(`/portal/invoices/${invId}`);
 }

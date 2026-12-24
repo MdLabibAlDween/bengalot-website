@@ -26,7 +26,7 @@ Requires **Node.js 22.13+** (uses the built-in `node:sqlite`). On first start an
 - **Site content editor** — every public text (both languages) plus WhatsApp number, email, phone and SEO text, editable at Admin → Site content.
 - **WhatsApp-first quotes** — floating WhatsApp button, pre-filled messages on every CTA, brief form hand-off, quote logging and "send on WhatsApp" for staff.
 - **ZiniPay payments** — hosted checkout (bKash, Nagad, Rocket, cards), server-side verification, webhook, test mode when no key is set.
-- **Invoicing** — `BSA-YYYY-0001` numbers, catalogue, tax, discount, multi-currency, deposit invoices from quotes, partial payments, overdue ageing, printable PDF.
+- **Invoicing** — `BSA-YYYY-0001` numbers, catalogue, tax, discount, multi-currency, invoices from quotes, partial payments, overdue ageing, printable PDF.
 - **Design** — dark/light theme switch, floating capsule navbar, premium custom cursor (visitors can switch it off), product mockups drawn in code.
 - **SEO** — hreflang, canonical URLs, per-page metadata, sitemap, robots, JSON-LD (organization, services, FAQ, breadcrumbs), OG image, manifest.
 
