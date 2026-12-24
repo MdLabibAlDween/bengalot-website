@@ -10,7 +10,8 @@ import { onInvoicePaid } from "@/lib/workflow";
 import { emailInvoice, emailPortalReady } from "@/lib/notify";
 import { addTicketMessage, getTicket, TICKET_PRIORITIES, TICKET_STATUSES } from "@/lib/tickets";
 import { afterPayment } from "@/lib/jobs";
-import { addDays, today } from "@/lib/format";
+import { addDays, clientCode, today } from "@/lib/format";
+import { hasPaidPlan } from "@/lib/plans";
 
 const s = (fd: FormData, k: string, max = 2000) => String(fd.get(k) ?? "").trim().slice(0, max);
 const n = (fd: FormData, k: string) => Number(fd.get(k) ?? 0) || 0;
@@ -118,9 +119,9 @@ export async function updateClient(fd: FormData) {
   revalidatePath(`/admin/clients/${id}`);
 }
 
-export type PortalAccessState = { ok?: boolean; msg?: string; email?: string; password?: string; name?: string; phone?: string | null } | null;
+export type PortalAccessState = { ok?: boolean; msg?: string; email?: string; clientId?: string; password?: string; name?: string; phone?: string | null } | null;
 
-/** Only admins can create client portal logins (after the project is agreed on WhatsApp). */
+/** Only admins can create client logins, and only once the client's maintenance + hosting plan is paid. */
 export async function grantPortalAccess(_: PortalAccessState, fd: FormData): Promise<PortalAccessState> {
   await requireStaff(["admin"]);
   const clientId = n(fd, "client_id");
@@ -128,6 +129,7 @@ export async function grantPortalAccess(_: PortalAccessState, fd: FormData): Pro
   const password = s(fd, "password", 200);
   const c = get<{ contact_name: string; phone: string | null }>("SELECT contact_name, phone FROM clients WHERE id = ?", clientId);
   if (!c) return { msg: "Client not found." };
+  if (!hasPaidPlan(clientId)) return { msg: "Start this client's plan and record the first payment before creating a login." };
   if (!/^\S+@\S+\.\S+$/.test(email)) return { msg: "Enter a valid email." };
   if (password.length < 8) return { msg: "Password must be at least 8 characters." };
   if (get("SELECT id FROM users WHERE lower(email) = ?", email)) return { msg: "A user with that email already exists." };
@@ -136,7 +138,7 @@ export async function grantPortalAccess(_: PortalAccessState, fd: FormData): Pro
   await emailPortalReady(clientId, email);
   // no revalidatePath here: refreshing would replace the one-time hand-off panel (password + WhatsApp button).
   // The page shows the new login on the next visit / "Done".
-  return { ok: true, msg: `Portal login created for ${email}.`, email, password, name: c.contact_name, phone: c.phone };
+  return { ok: true, msg: `Login created for ${email}.`, clientId: clientCode(clientId), email, password, name: c.contact_name, phone: c.phone };
 }
 
 /** Admin sets a new password for an existing client login. */
@@ -152,7 +154,7 @@ export async function resetClientPassword(_: PortalAccessState, fd: FormData): P
   if (password.length < 8) return { msg: "Password must be at least 8 characters." };
   run("UPDATE users SET password_hash = ? WHERE id = ?", bcrypt.hashSync(password, 10), userId);
   await audit(`Reset portal password for ${u.email}`);
-  return { ok: true, msg: `New password set for ${u.email}.`, email: u.email, password, name: u.name, phone: u.phone };
+  return { ok: true, msg: `New password set for ${u.email}.`, clientId: clientCode(u.client_id ?? 0), email: u.email, password, name: u.name, phone: u.phone };
 }
 
 export async function removeClientLogin(fd: FormData) {

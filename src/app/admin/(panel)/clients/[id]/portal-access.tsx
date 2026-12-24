@@ -4,6 +4,7 @@ import { useActionState, useState } from "react";
 import { Check, Copy, KeyRound, RefreshCw } from "lucide-react";
 import { grantPortalAccess, resetClientPassword, type PortalAccessState } from "../../actions";
 import { btnPrimary, btnSecondary } from "@/components/app/styles";
+import { waTo } from "@/lib/whatsapp";
 
 function genPassword() {
   const chars = "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789";
@@ -17,27 +18,29 @@ function Handoff({ state }: { state: NonNullable<PortalAccessState> }) {
   const [copied, setCopied] = useState(false);
   const loginUrl = `${typeof window !== "undefined" ? window.location.origin : ""}/login`;
   const msg = [
-    `Hi ${state.name?.split(" ")[0] ?? ""}! 👋 Your Bengalot client portal is ready.`,
+    `Hi ${state.name?.split(" ")[0] ?? ""}! 👋 Your Bengalot support login is ready.`,
     ``,
     `🔗 ${loginUrl}`,
+    `🆔 Client ID: ${state.clientId}`,
     `📧 ${state.email}`,
     `🔑 ${state.password}`,
     ``,
-    `There you can follow your project, approve milestones, pay invoices with ZiniPay (bKash, Nagad, Rocket, card) and open support tickets.`,
+    `Sign in with your client ID or email. There you can open support tickets, chat with our team, and see and pay your monthly bills.`,
   ].join("\n");
-  const phone = (state.phone ?? "").replace(/\D/g, "");
+  const waLink = waTo(state.phone, msg);
   return (
     <div className="space-y-3 p-5">
       <p className="flex items-center gap-2 text-sm text-emerald-400"><Check className="size-4" /> {state.msg}</p>
       <div className="rounded-xl border border-line bg-ink/[0.03] p-3 font-mono text-xs leading-relaxed">
         <p>{loginUrl}</p>
+        <p>{state.clientId}</p>
         <p>{state.email}</p>
         <p className="text-brand">{state.password}</p>
       </div>
       <p className="text-xs text-muted">This password is shown only once. Send it to the client now.</p>
       <div className="flex flex-wrap gap-2">
-        {phone.length >= 8 && (
-          <a href={`https://wa.me/${phone}?text=${encodeURIComponent(msg)}`} target="_blank" rel="noreferrer" className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-[#25D366] px-3.5 text-sm font-medium text-[#04210f]">
+        {waLink && (
+          <a href={waLink} target="_blank" rel="noreferrer" className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-[#25D366] px-3.5 text-sm font-medium text-[#04210f]">
             Send login on WhatsApp
           </a>
         )}
@@ -49,7 +52,7 @@ function Handoff({ state }: { state: NonNullable<PortalAccessState> }) {
           {copied ? <Check className="size-4" /> : <Copy className="size-4" />} {copied ? "Copied" : "Copy message"}
         </button>
       </div>
-      {phone.length < 8 && <p className="text-xs text-amber-300/80">No phone number on this client — add one under Details to send on WhatsApp, or copy the message.</p>}
+      {!waLink && <p className="text-xs text-amber-300/80">No phone number on this client — add one under Details to send on WhatsApp, or copy the message.</p>}
       <button type="button" onClick={() => window.location.reload()} className="text-xs text-muted hover:text-ink">Done — I&apos;ve sent it</button>
     </div>
   );
@@ -61,7 +64,7 @@ export function PortalAccessForm({ clientId, email }: { clientId: number; email:
   if (state?.ok) return <Handoff state={state} />;
   return (
     <form action={action} className="space-y-3 p-5">
-      <p className="text-sm text-muted">Create this client&apos;s portal login once the project is agreed on WhatsApp. Clients can&apos;t sign up themselves.</p>
+      <p className="text-sm text-muted">The plan is paid, so you can give this client their login.</p>
       <input type="hidden" name="client_id" value={clientId} />
       <div><label className="label">Login email</label><input name="email" type="email" defaultValue={email} required className="input" /></div>
       <div>
@@ -72,7 +75,7 @@ export function PortalAccessForm({ clientId, email }: { clientId: number; email:
         </div>
       </div>
       {state?.msg && <p className="text-sm text-red-400">{state.msg}</p>}
-      <button disabled={pending} className={`${btnPrimary} w-full justify-center`}><KeyRound className="size-4" /> Create portal login</button>
+      <button disabled={pending} className={`${btnPrimary} w-full justify-center`}><KeyRound className="size-4" /> Create login</button>
     </form>
   );
 }

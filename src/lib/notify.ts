@@ -2,7 +2,7 @@ import "server-only";
 import { all, get } from "./db";
 import { sendMail } from "./mailer";
 import { getInvoice } from "./invoices";
-import { money, date } from "./format";
+import { clientCode, money, date } from "./format";
 import { agencySettings } from "./i18n-server";
 import { config } from "./config";
 
@@ -38,13 +38,15 @@ Bengalot Software Agency · ${esc(s.address)}<br>International bank transfers: $
 function clientContact(clientId: number) {
   const c = get<{ email: string; contact_name: string }>("SELECT email, contact_name FROM clients WHERE id = ?", clientId);
   const login = get<{ email: string }>("SELECT email FROM users WHERE client_id = ? ORDER BY id LIMIT 1", clientId);
-  return c ? { email: login?.email ?? c.email, first: c.contact_name.split(" ")[0] } : null;
+  return c ? { email: login?.email ?? c.email, hasLogin: !!login, first: c.contact_name.split(" ")[0] } : null;
 }
 
 async function toClient(clientId: number, subject: string, o: Parameters<typeof layout>[0], dedupeKey?: string) {
   const c = clientContact(clientId);
   if (!c) return "skipped";
-  const { html, text } = layout(o);
+  // no login yet → a portal link would be a dead end, so point to WhatsApp instead
+  const portalLink = !c.hasLogin && o.cta?.url.startsWith(`${ORIGIN()}/portal`);
+  const { html, text } = layout(portalLink ? { ...o, cta: { label: "Message us on WhatsApp", url: agencySettings().wa(`Hi Bengalot, about: ${subject}`) } } : o);
   return sendMail({ to: c.email, subject, html, text, dedupeKey });
 }
 
@@ -79,7 +81,7 @@ export async function emailInvoice(invoiceId: number) {
     "your invoice";
   return toClient(inv.client_id, `Invoice ${inv.number} — ${amount} due ${date(inv.due_date)}`, {
     heading: `New invoice: ${inv.number}`,
-    lines: [`This is ${what}.`, `<b>Amount due: ${amount}</b><br>Due date: ${date(inv.due_date)}`, "Pay securely online with ZiniPay — bKash, Nagad, Rocket or card."],
+    lines: [`This is ${what}.`, `<b>Amount due: ${amount}</b><br>Due date: ${date(inv.due_date)}`, clientContact(inv.client_id)?.hasLogin ? "Pay securely online with ZiniPay — bKash, Nagad, Rocket or card." : "Pay by bKash, Nagad, Rocket or bank transfer, then send us the transaction ID on WhatsApp."],
     cta: { label: "View & pay invoice", url: `${ORIGIN()}/portal/invoices/${inv.id}` },
   }, `invoice-${inv.id}`);
 }
@@ -122,9 +124,9 @@ export async function emailTicketMessage(ticketId: number, body: string) {
 }
 
 export async function emailPortalReady(clientId: number, loginEmail: string) {
-  return toClient(clientId, "Your Bengalot client portal is ready", {
-    heading: "Your client portal is ready",
-    lines: [`Sign in with <b>${esc(loginEmail)}</b>. We've sent your password on WhatsApp.`, "In the portal you can follow your project, watch the tutorial video, pay invoices with ZiniPay and contact support."],
+  return toClient(clientId, "Your Bengalot support login is ready", {
+    heading: "Your support login is ready",
+    lines: [`Sign in with your client ID <b>${clientCode(clientId)}</b> or <b>${esc(loginEmail)}</b>. We've sent your password on WhatsApp.`, "There you can open support tickets, chat with our team, and see and pay your monthly bills."],
     cta: { label: "Sign in", url: `${ORIGIN()}/login` },
   }, `portal-${clientId}-${loginEmail}`);
 }
@@ -185,7 +187,7 @@ export async function sendSubscriptionReminders() {
     const suspendOn = date(new Date(Date.parse(inv.due_date) + 10 * 864e5).toISOString().slice(0, 10));
     const tpl = {
       due: { subject: `Payment due today — ${inv.number}`, tone: "warning" as Tone, heading: "Your hosting payment is due today", lines: [`Invoice <b>${inv.number}</b> for <b>${money(inv.balance, inv.currency)}</b> is due today.`, "Please pay to keep your website running without interruption."] },
-      overdue: { subject: `⚠️ Overdue: your website may go offline — ${inv.number}`, tone: "warning" as Tone, heading: "Your payment is overdue — your website may go offline", lines: [`We haven't received payment for <b>${inv.number}</b> (${money(inv.balance, inv.currency)}), due ${date(inv.due_date)}.`, `<b>If it isn't paid, your website may be suspended on ${suspendOn}.</b> Pay now in a few seconds with ZiniPay to keep it online.`] },
+      overdue: { subject: `⚠️ Overdue: your website may go offline — ${inv.number}`, tone: "warning" as Tone, heading: "Your payment is overdue — your website may go offline", lines: [`We haven't received payment for <b>${inv.number}</b> (${money(inv.balance, inv.currency)}), due ${date(inv.due_date)}.`, `<b>If it isn't paid, your website may be suspended on ${suspendOn}.</b> Please pay now to keep it online.`] },
       final: { subject: `🚨 Final notice: website suspension on ${suspendOn}`, tone: "danger" as Tone, heading: "Final notice — your website will go down", lines: [`Invoice <b>${inv.number}</b> (${money(inv.balance, inv.currency)}) is ${daysLate} days overdue.`, `<b>Your website, hosting and management services will be suspended on ${suspendOn}</b> unless the invoice is paid.`, "Already paid? Reply to this email and we'll check right away."] },
     }[stage];
     const r = await toClient(inv.client_id, tpl.subject, { ...tpl, cta: { label: "Pay now with ZiniPay", url: `${ORIGIN()}/portal/invoices/${inv.id}` } }, `sub-${stage}-${inv.id}`);

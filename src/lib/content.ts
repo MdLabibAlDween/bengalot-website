@@ -283,7 +283,7 @@ export const processSteps = [
   { title: "Chat on WhatsApp", desc: "Tell us your idea, examples and deadline. We ask the right questions — voice notes welcome." },
   { title: "Free designs", desc: "We send free design samples or demo websites. No payment until you choose one." },
   { title: "Confirm the demo", desc: "Pick a design, ask for changes and agree one fixed price. No advance payment." },
-  { title: "Build", desc: "We build your final project with progress and milestones in your client portal." },
+  { title: "Build", desc: "We build your final project and send you progress updates on WhatsApp." },
   { title: "Proof video & payment", desc: "We send a tutorial video that shows your finished software working. Pay after that, and it's yours." },
   { title: "Hosting & care", desc: "Optional monthly hosting & management, billed automatically and paid with ZiniPay." },
 ];
@@ -291,10 +291,10 @@ export const processSteps = [
 export const faqs = [
   { q: "Do I pay anything in advance?", a: "No. You see a free demo and confirm it, then we build your project. You pay only after we send a tutorial video that shows your finished software working." },
   { q: "How much does a project cost?", a: "Projects start from ৳15,000. Each service has its own price, because a simple website takes far less work than a mobile app or a SaaS platform — open any service page to see its plans. After you choose a free design, you get one fixed price in writing — no surprises. You can pay with bKash, Nagad, Rocket or card." },
-  { q: "How do payments work?", a: "When your software is finished, we send a tutorial video as proof that it works. You then pay the full bill, before handover. Pay online from your client portal with ZiniPay: bKash, Nagad, Rocket or card." },
+  { q: "How do payments work?", a: "When your software is finished, we send a tutorial video as proof that it works. You then pay the full bill, before handover. We send the bill and payment details on WhatsApp." },
   { q: "How long does it take?", a: "It depends on the features and complexity of your project. You get a clear timeline with milestones in writing before we start." },
   { q: "Can you host and manage my website?", a: "Yes — as an optional add-on for projects we build (hosting isn't sold on its own). Hosting and ongoing maintenance come together for a fixed ৳500, ৳800 or ৳1,000 per month, depending on the size of your project. It's billed automatically and we email you before each renewal." },
-  { q: "Can I track my project?", a: "Yes. Every client gets a portal with live progress, the tutorial video, invoices, receipts and support." },
+  { q: "Can I track my project?", a: "Yes. While we build, we send progress updates and demos on WhatsApp. If you join our monthly maintenance + hosting plan after delivery, you get a client ID and login for support tickets and bills." },
   { q: "I'm outside Bangladesh — can I work with you?", a: "Of course. International clients pay by bank transfer: email support@bengalot.com with your invoice number and we'll send our bank details." },
 ];
 

@@ -4,6 +4,7 @@ import bcrypt from "bcryptjs";
 import { redirect } from "next/navigation";
 import { get, run } from "@/lib/db";
 import { CLIENT_LOGIN, STAFF_LOGIN, createSession, deleteSession, getSession, type Role } from "@/lib/auth";
+import { parseClientCode } from "@/lib/format";
 
 type U = { id: number; name: string; email: string; password_hash: string; role: Role; client_id: number | null };
 export type LoginState = { error?: string } | null;
@@ -12,7 +13,10 @@ export type LoginState = { error?: string } | null;
 const failures = new Map<string, { n: number; until: number }>();
 
 async function attempt(area: "staff" | "client", fd: FormData): Promise<LoginState> {
-  const email = String(fd.get("email") ?? "").trim().toLowerCase();
+  const typed = String(fd.get("email") ?? "").trim().toLowerCase();
+  // clients can type their client ID (BSA-C0007) instead of the email
+  const code = area === "client" ? parseClientCode(typed) : null;
+  const email = (code ? get<{ email: string }>("SELECT email FROM users WHERE client_id = ? AND role = 'client' ORDER BY id LIMIT 1", code)?.email.toLowerCase() : null) ?? (code ? `client-${code}` : typed);
   const password = String(fd.get("password") ?? "");
   const f = failures.get(email);
   if (f && f.n >= 8 && f.until > Date.now()) return { error: "Too many attempts. Please wait 15 minutes and try again." };
@@ -23,7 +27,7 @@ async function attempt(area: "staff" | "client", fd: FormData): Promise<LoginSta
   if (!ok || !roleOk) {
     failures.set(email, { n: (f && f.until > Date.now() ? f.n : 0) + 1, until: Date.now() + 15 * 60_000 });
     // same message for wrong password and wrong area, so the page doesn't reveal which accounts exist
-    return { error: area === "staff" ? "Invalid staff email or password." : "Invalid email or password." };
+    return { error: area === "staff" ? "Invalid staff email or password." : "Invalid client ID, email or password." };
   }
   failures.delete(email);
   await createSession({ userId: u!.id, name: u!.name, email: u!.email, role: u!.role, clientId: u!.client_id });

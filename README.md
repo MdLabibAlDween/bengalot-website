@@ -5,8 +5,8 @@ One Next.js 16 app with three parts:
 | Area | URL | Who |
 | --- | --- | --- |
 | Marketing website (English + বাংলা) | `/` and `/bn/...` | Everyone |
-| Client portal | `/portal` | Clients — projects, milestones, invoices, ZiniPay payments, support |
-| Admin panel | `/admin` | Staff — leads & WhatsApp quotes, clients, projects, invoices, payments, support, **site content editor**, team & audit log |
+| Client portal | `/portal` | Clients on a paid maintenance + hosting plan: support tickets, plan, invoices, ZiniPay payments |
+| Admin panel | `/admin` | Staff: support tickets, clients, monthly plans, invoices, **site content editor**, integrations, team & audit log (samples, leads, projects and more are switched off in `src/lib/admin-sections.ts`) |
 
 📘 **Workflows, content editing, ZiniPay and the go-live checklist:** see [docs/GUIDE.md](docs/GUIDE.md).
 

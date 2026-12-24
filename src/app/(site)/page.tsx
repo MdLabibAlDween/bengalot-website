@@ -190,11 +190,10 @@ export default async function Home() {
               <h3 className="mt-2 text-2xl font-semibold">{t("home.portalTitle")}</h3>
               <p className="mt-2 max-w-md text-muted">{t("home.portalDesc")}</p>
               <div className="mt-6 rounded-xl border border-line bg-surface p-4" aria-hidden>
-                <div className="flex items-center justify-between text-sm"><span className="font-medium">Northwind SaaS Dashboard</span><span className="rounded-full bg-sky-500/15 px-2 py-0.5 text-xs text-sky-400">65%</span></div>
-                <div className="mt-3 h-2 rounded-full bg-ink/5"><div className="h-full w-[65%] rounded-full bg-gradient-to-r from-brand to-brand-2" /></div>
-                <div className="mt-4 grid grid-cols-2 gap-2 text-xs sm:grid-cols-4">
-                  {([["Discovery", true], ["UI design", true], ["Core build", true], ["Billing", false]] as const).map(([m, d]) => (
-                    <div key={m} className={cx("rounded-lg border p-2.5", d ? "border-brand-2/30 bg-brand-2/5" : "border-line")}>{d ? "✓ " : "○ "}{m}</div>
+                <div className="flex items-center justify-between gap-3 text-sm"><span className="font-medium">{t("home.portalPlan")}</span><span className="rounded-full bg-emerald-500/15 px-2 py-0.5 text-xs text-emerald-400">{t("home.portalActive")}</span></div>
+                <div className="mt-4 grid gap-2 text-xs sm:grid-cols-3">
+                  {[t("home.portalItem1"), t("home.portalItem2"), t("home.portalItem3")].map((m) => (
+                    <div key={m} className="rounded-lg border border-brand-2/30 bg-brand-2/5 p-2.5">✓ {m}</div>
                   ))}
                 </div>
               </div>

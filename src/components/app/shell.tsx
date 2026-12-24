@@ -91,7 +91,7 @@ export function Badge({ status, children }: { status: string; children?: React.R
 
 export function Panel({ title, action, children, className }: { title?: string; action?: React.ReactNode; children: React.ReactNode; className?: string }) {
   return (
-    <section className={`rounded-2xl border border-line bg-surface/60 ${className ?? ""}`}>
+    <section className={`min-w-0 rounded-2xl border border-line bg-surface/60 ${className ?? ""}`}>
       {title && (
         <div className="flex items-center justify-between border-b border-line px-5 py-3.5">
           <h2 className="text-sm font-semibold">{title}</h2>

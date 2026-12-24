@@ -28,7 +28,6 @@ export async function sendAnswer(fd: FormData): Promise<AnswerState> {
     notifyStaff(
       `${l.name} answered your samples`,
       `Chose: ${chosen?.title ?? "none of these, wants other samples"}\n\nWants added:\n${add ?? "—"}\n\nDoesn't want:\n${remove ?? "—"}`,
-      "/admin/samples",
     ).catch(() => {}),
   );
   return { ok: true };

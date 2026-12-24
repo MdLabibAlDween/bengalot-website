@@ -1,7 +1,6 @@
 import Link from "next/link";
 import { ChevronRight, MessageCircle } from "lucide-react";
 import { Badge, PageHeader, Panel } from "@/components/app/shell";
-import { all } from "@/lib/db";
 import { requireClient } from "@/lib/auth";
 import { date } from "@/lib/format";
 import { categoryLabel, listTickets } from "@/lib/tickets";
@@ -12,7 +11,6 @@ export const metadata = { title: "Support" };
 export default async function PortalSupport() {
   const s = await requireClient();
   const tickets = listTickets({ clientId: s.clientId! });
-  const projects = all<{ id: number; name: string }>("SELECT id, name FROM projects WHERE client_id = ? ORDER BY id DESC", s.clientId);
   return (
     <>
       <PageHeader title="Support" desc="Report a problem, ask for a change or ask a question — and chat with our team right here. We usually reply within a few hours." />
@@ -50,7 +48,7 @@ export default async function PortalSupport() {
             </ul>
           )}
         </div>
-        <Panel title="New ticket"><TicketForm projects={projects} /></Panel>
+        <Panel title="New ticket"><TicketForm projects={[]} /></Panel>
       </div>
     </>
   );

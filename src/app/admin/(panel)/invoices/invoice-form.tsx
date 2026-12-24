@@ -72,7 +72,7 @@ export function InvoiceForm({ init, clients, projects }: { init: Init; clients: 
             {clients.map((c) => <option key={c.id} value={c.id}>{c.company}</option>)}
           </select>
         </div>
-        <div className="sm:col-span-2">
+        <div className="sm:col-span-2" hidden={!projects.some((p) => p.client_id === clientId)}>
           <label className="label">Project</label>
           <select name="project_id" defaultValue={init.project_id ?? ""} className="input">
             <option value="">— None —</option>

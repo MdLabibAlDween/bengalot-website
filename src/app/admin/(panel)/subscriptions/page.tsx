@@ -27,8 +27,8 @@ export default async function SubscriptionsPage() {
   return (
     <>
       <PageHeader
-        title="Hosting & management plans"
-        desc="Monthly plans billed automatically. Clients get an email 5 days before renewal, on the due date, and overdue / suspension warnings."
+        title="Monthly plans"
+        desc="Maintenance + hosting, billed automatically. Clients get an email 5 days before renewal, on the due date, and overdue / suspension warnings."
         actions={<form action={async () => { "use server"; await runBillingNow(); }}><button className={btnPrimary}>Run billing & reminders now</button></form>}
       />
       <div className="grid gap-4 sm:grid-cols-3">
@@ -39,7 +39,7 @@ export default async function SubscriptionsPage() {
 
       <Panel className="mt-6">
         {subs.length === 0 ? (
-          <Empty>No plans yet. Start one from a delivered project (Projects → project → Hosting &amp; management).</Empty>
+          <Empty>No plans yet. Open a client and start their plan there.</Empty>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full min-w-[900px]">
@@ -50,9 +50,9 @@ export default async function SubscriptionsPage() {
                 {subs.map((s) => (
                   <tr key={s.id} className="align-top">
                     <td className={td}>
-                      <p className="font-medium">{s.company}</p>
+                      <Link href={`/admin/clients/${s.client_id}`} className="font-medium hover:text-brand">{s.company}</Link>
                       <p className="text-xs text-muted">{s.name}</p>
-                      {s.project_id && <Link href={`/admin/projects/${s.project_id}`} className="text-xs text-brand hover:underline">{s.project_name}</Link>}
+                      {s.project_name && <p className="text-xs text-muted">{s.project_name}</p>}
                     </td>
                     <td className={`${td} tabular-nums`}>
                       {money(s.amount_cents, s.currency)}

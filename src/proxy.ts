@@ -1,5 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { jwtVerify } from "jose";
+import { isHiddenPath } from "@/lib/admin-sections";
 
 const DEV_SECRET = "dev-only-secret-change-me-in-production-please-32chars";
 const SECRET = new TextEncoder().encode(process.env.SESSION_SECRET || DEV_SECRET);
@@ -27,6 +28,9 @@ export async function proxy(req: NextRequest) {
   const isAdmin = effectivePath === "/admin" || effectivePath.startsWith("/admin/");
   if (isAdmin && effectivePath !== "/admin/login" && (!role || role === "client")) {
     return NextResponse.redirect(new URL("/admin/login", req.nextUrl));
+  }
+  if (isHiddenPath(effectivePath)) {
+    return NextResponse.redirect(new URL(isAdmin ? "/admin" : "/portal", req.nextUrl));
   }
   if (isAdmin) {
     const financeOnly = /^\/admin\/(invoices|payments|subscriptions)(\/|$)/.test(effectivePath);

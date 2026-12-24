@@ -76,7 +76,7 @@ export default async function PortalInvoice({ params, searchParams }: PageProps<
           {payable && (
             <Panel title="Questions about this invoice?">
               <div className="space-y-3 p-5 text-sm text-muted">
-                <p>Message your project manager on WhatsApp — mention <span className="font-mono text-ink">{inv.number}</span>.</p>
+                <p>Message us on WhatsApp — mention <span className="font-mono text-ink">{inv.number}</span>.</p>
                 <a href={agencySettings().wa(`Hi Bengalot, I have a question about invoice ${inv.number}.`)} target="_blank" rel="noreferrer" className="inline-flex h-9 items-center gap-2 rounded-lg bg-[#25D366] px-3.5 text-sm font-medium text-[#04210f]">
                   Chat on WhatsApp
                 </a>

@@ -6,51 +6,42 @@ This guide explains how clients and staff use the platform, how to edit website 
 
 > 🇧🇩 **বাংলায় ধাপে ধাপে গাইড:** [WORKFLOW-BN.md](WORKFLOW-BN.md) — a client messages you on WhatsApp, what do you do next?
 
-## 1. Client workflow (what your customer experiences)
+## 1. How it works now
 
-| Step | What the client does | What happens in the system |
+Everything up to delivery happens on **WhatsApp**, outside the system: samples, demo choice, price, build, tutorial video and the project payment. The admin panel and client login are only for **support after delivery**, for clients on a **paid** maintenance + hosting plan.
+
+| Step | Where | What to do |
 | --- | --- | --- |
-| 1. Discover | Visits the site (English or বাংলা), sees plans from ৳15,000 (each service has its own prices), tries the estimator on /pricing | Nothing stored yet |
-| 2. Ask | Taps **Get a quote on WhatsApp** or fills the brief on /contact | WhatsApp opens with a pre-filled message; the form also creates a **lead** |
-| 3. Free designs | Opens the private proposal link you send, picks a design and writes the changes they want | Project moves to *Client's choice*; you get an email |
-| 4. Build | Nothing to pay. Agrees the price on WhatsApp and follows progress in the portal (**/login**) | You press **Save & start building**; the client gets an email |
-| 5. Proof video | Watches the tutorial video that shows the finished software working (and can try the live link if you add one) | Emailed automatically; you can also send it on WhatsApp |
-| 6. Continue to payment | Presses **I've watched it, continue to payment** in the portal | The bill (full price) is created and emailed |
-| 7. Pay | Pays the bill (bKash / Nagad / Rocket / card via ZiniPay) | Project → *Delivered* |
-| 8. Optional hosting | Monthly plan: ৳500 / ৳800 / ৳1,000 (Basic / Medium / Large project) | Monthly invoices + renewal / "site may go offline" reminder emails |
+| 1. Add the client | **Clients → New client** | They get a client ID such as `BSA-C0001` |
+| 2. Start the plan | Client page → **Maintenance + hosting plan** | Pick Basic / Medium / Large (৳500 / ৳800 / ৳1,000) → **Start plan & create first bill** |
+| 3. Record the first payment | Same page → **Record payment** | The login stays locked until the first month is paid |
+| 4. Give the login | Same page → **Client login** | **Create login** → **Send login on WhatsApp** (password shown once; **Reset password** later) |
+| 5. Support | **Support** | Tickets from clients; replies are emailed to them |
+| 6. Monthly billing | Automatic | Bills and reminders are emailed; clients pay in their portal with ZiniPay. Change, pause or cancel in **Monthly plans** |
+| Prices & text | **Site content** | Edit in English + Bangla; saves go live immediately |
+
+The client signs in at **/login** with their client ID or email, and sees support tickets, their plan, invoices and profile. Cancelling a plan does not remove the login; use **Remove** on the client page.
+
+**Website enquiries:** the contact form emails the staff inbox with a WhatsApp reply link. If that email could not be sent, the enquiry appears on the **Dashboard**.
+
+**Switched-off sections:** Send samples, Leads, Projects, Payments and Subscribers are hidden, not deleted. Their data is kept. Remove a name from the list in `src/lib/admin-sections.ts` to bring it back.
 
 Clients outside Bangladesh pay by international bank transfer (email support@bengalot.com); you record the payment in the admin.
 
 ---
 
-## 2. Staff workflow (your agency team)
+## 2. Staff roles
 
-Staff sign in at **/admin** (login page `/admin/login`). Clients use a separate login at **/login**.
-
-| Step | Where | What to do |
-| --- | --- | --- |
-| 1. Create client + project | **Leads → Convert** (form enquiries) or **Clients → New client** then **Projects → New project** (WhatsApp-only enquiries) | Opens the project pipeline page |
-| Quick samples (no client or project needed) | **Send samples** | Upload PDFs / images / demo links once → tick the ones to send → enter the customer's name and WhatsApp number → **Create link** → **Send on WhatsApp**. Their choice and what they want added or left out appear on the same page (and by email) |
-| 2. Free designs | Project → **Step 1** | Upload images / PDFs or demo links → **Create private proposal link** → send it on WhatsApp |
-| 3. Client's choice | **Step 2** | Filled in automatically when the client picks; or record it yourself → **Save choice** |
-| 4. Price + start | **Step 3** | Enter the agreed price → **Save & start building**. No advance payment |
-| 5. Portal login | **Clients → (client) → Portal access** | **Create portal login** → **Send login on WhatsApp** (password shown once; **Reset password** later) |
-| 6. Payment | Automatic with ZiniPay | Cash / bKash to you / bank: open the invoice → **Record payment** |
-| 7. Proof video | **Step 4** | Paste the tutorial video link (and a live link if you have one) → **Send video to client** → **Send video on WhatsApp** |
-| 8. Bill | **Step 5** | Created when the client continues to payment (or **Send bill**, available only after the video). Add the **Live URL** after launch |
-| 9. Hosting (optional) | **Step 6** | Pick Basic / Medium / Large → **Start monthly plan**. Manage all plans in **Monthly plans** |
-| 10. Prices & text | **Site content → Prices (all services)** and other groups | Edit in English + Bangla; saves go live immediately |
-
-**Roles**
+Staff sign in at **/admin** (login page `/admin/login`).
 
 | Area | Admin | Finance | Staff |
 | --- | --- | --- | --- |
-| Leads, clients, projects | ✓ | view | ✓ |
-| Quotes | ✓ | ✓ | ✓ |
-| Invoices & payments | ✓ | ✓ | — |
+| Clients | ✓ | view | ✓ |
+| Create client logins | ✓ | — | — |
 | Support tickets | ✓ | — | ✓ |
+| Monthly plans & invoices | ✓ | ✓ | — |
 | Site content | ✓ | — | ✓ |
-| Team & access | ✓ | — | — |
+| Integrations, team & access | ✓ | — | — |
 
 ---
 

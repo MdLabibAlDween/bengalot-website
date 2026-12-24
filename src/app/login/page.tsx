@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { FolderKanban, LifeBuoy, Receipt } from "lucide-react";
+import { LifeBuoy, Receipt, Server } from "lucide-react";
 import { Logo } from "@/components/logo";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { getSession } from "@/lib/auth";
@@ -22,19 +22,19 @@ export default async function ClientLoginPage() {
       <div className="fade-up relative w-full max-w-sm">
         <Link href="/" className="flex justify-center"><Logo /></Link>
         <div className="card mt-8 p-7">
-          <h1 className="text-xl font-semibold">Client portal</h1>
-          <p className="mt-1 text-sm text-muted">Sign in with the login we sent you on WhatsApp.</p>
+          <h1 className="text-xl font-semibold">Client support</h1>
+          <p className="mt-1 text-sm text-muted">Sign in with the client ID and password we sent you on WhatsApp.</p>
           <ul className="mt-4 grid grid-cols-3 gap-2 text-center text-[11px] text-muted">
-            {[[FolderKanban, "Project progress"], [Receipt, "Invoices & payments"], [LifeBuoy, "Support"]].map(([I, l]) => {
-              const Ico = I as typeof FolderKanban;
+            {[[LifeBuoy, "Support tickets"], [Server, "Your plan"], [Receipt, "Bills & payments"]].map(([I, l]) => {
+              const Ico = I as typeof LifeBuoy;
               return <li key={l as string} className="rounded-xl border border-line bg-ink/[0.02] px-1 py-2.5"><Ico className="mx-auto mb-1 size-4 text-brand" />{l as string}</li>;
             })}
           </ul>
           <div className="mt-6"><LoginForm area="client" /></div>
         </div>
         <div className="mt-5 rounded-2xl border border-line bg-surface/70 p-4 text-center text-sm">
-          <p className="text-muted">No account yet? Portal accounts are created by our team once we&apos;ve agreed your project on WhatsApp.</p>
-          <a href={wa("Hi Bengalot! I'd like to discuss a project.")} target="_blank" rel="noreferrer" className="mt-3 inline-flex h-10 items-center gap-2 rounded-full bg-[#25D366] px-5 font-medium text-[#04210f]">
+          <p className="text-muted">No login yet? You get one when you join our monthly maintenance + hosting plan.</p>
+          <a href={wa("Hi Bengalot! I'd like the maintenance + hosting plan.")} target="_blank" rel="noreferrer" className="mt-3 inline-flex h-10 items-center gap-2 rounded-full bg-[#25D366] px-5 font-medium text-[#04210f]">
             Chat with us on WhatsApp
           </a>
         </div>

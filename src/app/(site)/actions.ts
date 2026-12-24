@@ -7,6 +7,7 @@ import { get, run } from "@/lib/db";
 import { getDict } from "@/lib/i18n-server";
 import { makeT } from "@/lib/i18n";
 import { emailNewsletterWelcome, notifyStaff } from "@/lib/notify";
+import { waTo } from "@/lib/whatsapp";
 
 export type LeadState = { ok: boolean; error?: string; ref?: string; waText?: string } | null;
 
@@ -36,7 +37,7 @@ export async function submitLead(_: LeadState, fd: FormData): Promise<LeadState>
     ).lastInsertRowid,
   );
   const ref = `BSA-L${String(id).padStart(4, "0")}`;
-  await notifyStaff(`New lead ${ref}: ${name}`, `${service ? `Service: ${service}\n` : ""}${budget ? `Budget: ${budget}\n` : ""}WhatsApp: ${phone || "—"} · Email: ${email}\n\n${message}`, "/admin/leads");
+  await notifyStaff(`New enquiry ${ref}: ${name}`, `${service ? `Service: ${service}\n` : ""}${budget ? `Budget: ${budget}\n` : ""}WhatsApp: ${phone || "—"} · Email: ${email}\n\n${message}${waTo(phone) ? `\n\nReply on WhatsApp: ${waTo(phone)}` : ""}`);
   const waText = [
     t("contact.waBrief", { ref }),
     `${t("contact.waName")}: ${name}`,

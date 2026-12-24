@@ -39,3 +39,12 @@ export function addDays(iso: string, days: number) {
 export function cx(...c: (string | false | null | undefined)[]) {
   return c.filter(Boolean).join(" ");
 }
+
+/** The client ID we hand out, e.g. BSA-C0007. Clients can sign in with it. */
+export const clientCode = (id: number) => `BSA-C${String(id).padStart(4, "0")}`;
+
+/** "BSA-C0007", "bsa c7" or "C0007" → 7; anything else → null. */
+export function parseClientCode(v: string) {
+  const m = /^(?:bsa)?[\s-]*c[\s-]*0*(\d{1,9})$/i.exec(v.trim());
+  return m ? Number(m[1]) : null;
+}

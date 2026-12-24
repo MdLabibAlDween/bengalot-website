@@ -1,9 +1,8 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Container } from "@/components/ui";
 import { get } from "@/lib/db";
-import { getI18n } from "@/lib/i18n-server";
+import { agencySettings, getI18n } from "@/lib/i18n-server";
 import { getDesigns } from "@/lib/workflow";
 import { cx } from "@/lib/format";
 import { ChooseForm } from "./choose-form";
@@ -48,7 +47,7 @@ export default async function ProposalPage({ params }: PageProps<"/proposal/[tok
             <div className="card mx-auto max-w-xl p-10 text-center">
               <h2 className="text-2xl font-semibold">{t("proposal.lockedTitle")}</h2>
               <p className="mt-2 text-muted">{t("proposal.lockedDesc")}</p>
-              <Link href="/login" className="mt-6 inline-flex h-11 items-center rounded-full bg-ink px-6 font-medium text-bg">{t("proposal.portal")}</Link>
+              <a href={agencySettings().wa(p.name)} target="_blank" rel="noreferrer" className="mt-6 inline-flex h-11 items-center rounded-full bg-ink px-6 font-medium text-bg">{t("proposal.portal")}</a>
             </div>
           ) : (
             <ChooseForm token={token} designs={designs} chosen={p.chosen_design_id} />

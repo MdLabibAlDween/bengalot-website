@@ -17,7 +17,7 @@ export function PaymentForm({ invoiceId, balance, today }: { invoiceId: number; 
         <div>
           <label className="label">Method</label>
           <select name="method" className="input">
-            {["ZiniPay", "Bank transfer", "bKash (manual)", "Nagad (manual)", "Cash", "Other"].map((m) => <option key={m}>{m}</option>)}
+            {["bKash (manual)", "Nagad (manual)", "Rocket (manual)", "Bank transfer", "Cash", "ZiniPay", "Other"].map((m) => <option key={m}>{m}</option>)}
           </select>
         </div>
         <div><label className="label">Reference</label><input name="reference" className="input" placeholder="Txn ID" /></div>

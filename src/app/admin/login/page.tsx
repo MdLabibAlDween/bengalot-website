@@ -25,7 +25,7 @@ export default async function AdminLoginPage() {
         </div>
         <div className="card mt-8 p-7">
           <h1 className="text-xl font-semibold">Staff sign in</h1>
-          <p className="mt-1 text-sm text-muted">Leads, clients, projects, invoices and website content.</p>
+          <p className="mt-1 text-sm text-muted">Client support, monthly plans and website content.</p>
           <div className="mt-6"><LoginForm area="staff" /></div>
         </div>
         <p className="mt-6 text-center text-xs text-muted">Staff accounts are added by an admin in Team &amp; Access.</p>

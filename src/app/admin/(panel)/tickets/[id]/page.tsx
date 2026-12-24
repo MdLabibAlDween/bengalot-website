@@ -43,7 +43,7 @@ export default async function AdminTicket({ params }: PageProps<"/admin/tickets/
             <dl className="space-y-2.5 p-5 text-sm">
               <div className="flex justify-between gap-3"><dt className="text-muted">Client</dt><dd><Link href={`/admin/clients/${t.client_id}`} className="text-brand hover:underline">{t.company}</Link></dd></div>
               <div className="flex justify-between gap-3"><dt className="text-muted">Contact</dt><dd>{t.contact_name}</dd></div>
-              {t.project_name && <div className="flex justify-between gap-3"><dt className="text-muted">Project</dt><dd><Link href={`/admin/projects/${t.project_id}`} className="text-brand hover:underline">{t.project_name}</Link></dd></div>}
+              {t.project_name && <div className="flex justify-between gap-3"><dt className="text-muted">Project</dt><dd>{t.project_name}</dd></div>}
               <div className="flex justify-between gap-3"><dt className="text-muted">Waiting on</dt><dd>{["resolved", "closed"].includes(t.status) ? "—" : t.last_reply_by === "client" ? <span className="text-amber-400">our reply</span> : "the client"}</dd></div>
               <div className="flex justify-between gap-3"><dt className="text-muted">Last update</dt><dd>{date(t.updated_at ?? t.created_at)}</dd></div>
             </dl>
