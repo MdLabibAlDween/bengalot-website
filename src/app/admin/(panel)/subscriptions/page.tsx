@@ -28,7 +28,7 @@ export default async function SubscriptionsPage() {
     <>
       <PageHeader
         title="Monthly plans"
-        desc="Maintenance + hosting, billed automatically. Clients get an email 5 days before renewal, on the due date, and overdue / suspension warnings."
+        desc="Hosting + maintenance, billed automatically. Clients get an email 5 days before renewal, on the due date, and overdue / suspension warnings."
         actions={<form action={async () => { "use server"; await runBillingNow(); }}><button className={btnPrimary}>Run billing & reminders now</button></form>}
       />
       <div className="grid gap-4 sm:grid-cols-3">

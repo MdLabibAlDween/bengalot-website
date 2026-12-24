@@ -1,12 +1,12 @@
 import "server-only";
 import { getDict } from "./i18n-server";
 
-const FALLBACK = [500, 800, 1000];
+const FALLBACK = [1000, 1500, 2000];
 
 /**
- * Standard monthly hosting & management prices (Basic / Medium / Large project).
+ * Standard monthly hosting + maintenance prices (Basic / Medium / Large project).
  * They come from the editable site prices (Admin → Site content → Prices →
- * Maintenance & Hosting), so the website and the admin form always agree.
+ * Hosting + Maintenance), so the website and the admin form always agree.
  */
 export function hostingTiers(): { name: string; amount: number }[] {
   const d = getDict("en");

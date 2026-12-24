@@ -53,7 +53,7 @@ export default async function ClientDetail({ params }: PageProps<"/admin/clients
       </div>
       <div className="mt-6 grid gap-6 xl:grid-cols-3">
         <div className="min-w-0 space-y-6 xl:col-span-2">
-          <Panel title="Maintenance + hosting plan" action={canInvoice && plans.length > 0 ? <Link href="/admin/subscriptions" className="text-xs text-muted hover:text-ink">Change plan</Link> : undefined}>
+          <Panel title="Hosting + maintenance plan" action={canInvoice && plans.length > 0 ? <Link href="/admin/subscriptions" className="text-xs text-muted hover:text-ink">Change plan</Link> : undefined}>
             {plans.length > 0 ? (
               <ul className="divide-y divide-line">
                 {plans.map((p) => (

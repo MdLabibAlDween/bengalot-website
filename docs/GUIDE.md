@@ -8,12 +8,12 @@ This guide explains how clients and staff use the platform, how to edit website 
 
 ## 1. How it works now
 
-Everything up to delivery happens on **WhatsApp**, outside the system: samples, demo choice, price, build, tutorial video and the project payment. The admin panel and client login are only for **support after delivery**, for clients on a **paid** maintenance + hosting plan.
+Everything up to delivery happens on **WhatsApp**, outside the system: samples, demo choice, price, build, tutorial video and the project payment. The admin panel and client login are only for **support after delivery**, for clients on a **paid** hosting + maintenance plan.
 
 | Step | Where | What to do |
 | --- | --- | --- |
 | 1. Add the client | **Clients → New client** | They get a client ID such as `BSA-C0001` |
-| 2. Start the plan | Client page → **Maintenance + hosting plan** | Pick Basic / Medium / Large (৳500 / ৳800 / ৳1,000) → **Start plan & create first bill** |
+| 2. Start the plan | Client page → **Hosting + maintenance plan** | Pick Basic / Medium / Large (৳1,000 / ৳1,500 / ৳2,000) → **Start plan & create first bill** |
 | 3. Record the first payment | Same page → **Record payment** | The login stays locked until the first month is paid |
 | 4. Give the login | Same page → **Client login** | **Create login** → **Send login on WhatsApp** (password shown once; **Reset password** later) |
 | 5. Support | **Support** | Tickets from clients; replies are emailed to them |

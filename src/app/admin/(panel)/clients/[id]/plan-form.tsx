@@ -6,7 +6,7 @@ import { startClientPlan } from "../../subscriptions/actions";
 import { btnPrimary } from "@/components/app/styles";
 import { cx } from "@/lib/format";
 
-/** Start the monthly maintenance + hosting plan for a client. */
+/** Start the monthly hosting + maintenance plan for a client. */
 export function PlanForm({ clientId, tiers, today }: { clientId: number; tiers: { name: string; amount: number }[]; today: string }) {
   const [state, action, pending] = useActionState(startClientPlan, null);
   const [tier, setTier] = useState(0);

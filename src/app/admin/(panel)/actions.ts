@@ -121,7 +121,7 @@ export async function updateClient(fd: FormData) {
 
 export type PortalAccessState = { ok?: boolean; msg?: string; email?: string; clientId?: string; password?: string; name?: string; phone?: string | null } | null;
 
-/** Only admins can create client logins, and only once the client's maintenance + hosting plan is paid. */
+/** Only admins can create client logins, and only once the client's hosting + maintenance plan is paid. */
 export async function grantPortalAccess(_: PortalAccessState, fd: FormData): Promise<PortalAccessState> {
   await requireStaff(["admin"]);
   const clientId = n(fd, "client_id");

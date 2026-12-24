@@ -33,8 +33,8 @@ export default async function ClientLoginPage() {
           <div className="mt-6"><LoginForm area="client" /></div>
         </div>
         <div className="mt-5 rounded-2xl border border-line bg-surface/70 p-4 text-center text-sm">
-          <p className="text-muted">No login yet? You get one when you join our monthly maintenance + hosting plan.</p>
-          <a href={wa("Hi Bengalot! I'd like the maintenance + hosting plan.")} target="_blank" rel="noreferrer" className="mt-3 inline-flex h-10 items-center gap-2 rounded-full bg-[#25D366] px-5 font-medium text-[#04210f]">
+          <p className="text-muted">No login yet? You get one when you join our monthly hosting + maintenance plan.</p>
+          <a href={wa("Hi Bengalot! I'd like the hosting + maintenance plan.")} target="_blank" rel="noreferrer" className="mt-3 inline-flex h-10 items-center gap-2 rounded-full bg-[#25D366] px-5 font-medium text-[#04210f]">
             Chat with us on WhatsApp
           </a>
         </div>

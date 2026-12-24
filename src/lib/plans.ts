@@ -2,7 +2,7 @@ import "server-only";
 import { all, get } from "./db";
 import type { Subscription } from "./workflow";
 
-/** Monthly maintenance + hosting plans of one client, running ones first. */
+/** Monthly hosting + maintenance plans of one client, running ones first. */
 export const clientPlans = (clientId: number) =>
   all<Subscription>("SELECT * FROM subscriptions WHERE client_id = ? AND status != 'cancelled' ORDER BY CASE status WHEN 'active' THEN 0 ELSE 1 END, id", clientId);
 

@@ -21,14 +21,14 @@ type Init = {
 
 const catalogue: Record<string, { description: string; unit: number }[]> = {
   BDT: [
-    { description: "Website development — Business package", unit: 150000 },
-    { description: "Discord bot — Pro package", unit: 50000 },
-    { description: "Telegram bot — Business package", unit: 60000 },
-    { description: "SaaS MVP — milestone payment", unit: 500000 },
-    { description: "Mobile app — MVP milestone", unit: 250000 },
-    { description: "Linux desktop app — Desktop package", unit: 350000 },
+    { description: "Website development — Business package", unit: 20000 },
+    { description: "Discord bot — Business package", unit: 18000 },
+    { description: "Telegram bot — Business package", unit: 19000 },
+    { description: "SaaS MVP — Business package", unit: 26000 },
+    { description: "Mobile app — Business package", unit: 25000 },
+    { description: "Linux desktop app — Business package", unit: 22000 },
     { description: "Development hours", unit: 4500 },
-    { description: "Maintenance & hosting — monthly", unit: 15000 },
+    { description: "Hosting + maintenance — monthly", unit: 1000 },
   ],
   USD: [
     { description: "Website development — Business package", unit: 1499 },
@@ -38,7 +38,7 @@ const catalogue: Record<string, { description: string; unit: number }[]> = {
     { description: "Mobile app — milestone payment", unit: 2000 },
     { description: "Linux desktop app — Desktop package", unit: 3499 },
     { description: "Development hours", unit: 45 },
-    { description: "Maintenance & hosting — monthly", unit: 149 },
+    { description: "Hosting + maintenance — monthly", unit: 149 },
   ],
 };
 

@@ -184,7 +184,7 @@ export function generateDueSubscriptionInvoices() {
             subscriptionId: s.id,
             period,
             items: [{ description: `${s.name} — ${new Date(next + "T00:00:00Z").toLocaleString("en", { month: "long", year: "numeric", timeZone: "UTC" })}`, quantity: 1, unit_cents: s.amount_cents }],
-            notes: "Monthly maintenance + hosting.",
+            notes: "Monthly hosting + maintenance.",
           });
           run("UPDATE subscriptions SET next_bill_date = ? WHERE id = ?", addMonths(next, 1), s.id);
           return id;

@@ -77,7 +77,7 @@ export async function emailInvoice(invoiceId: number) {
   const what =
     inv.kind === "advance" ? `the advance payment to start building <b>${esc(inv.project_name ?? "your project")}</b>` :
     inv.kind === "final" ? `the bill for <b>${esc(inv.project_name ?? "your project")}</b> — pay it to receive your project` :
-    inv.kind === "subscription" ? `your monthly hosting &amp; management plan${inv.period ? ` (${esc(inv.period)})` : ""}` :
+    inv.kind === "subscription" ? `your monthly hosting + maintenance package${inv.period ? ` (${esc(inv.period)})` : ""}` :
     "your invoice";
   return toClient(inv.client_id, `Invoice ${inv.number} — ${amount} due ${date(inv.due_date)}`, {
     heading: `New invoice: ${inv.number}`,
@@ -105,7 +105,7 @@ export async function emailStage(projectId: number, stage: string) {
   const msgs: Record<string, Parameters<typeof layout>[0] & { subject: string }> = {
     building: { subject: `We've started building ${p.name}`, heading: "Your project is underway 🚀", lines: [`We've started building ${n}. There's nothing to pay now: you pay after we send a tutorial video of the finished software.`, "You can follow progress and milestones in your client portal."], cta: { label: "Open client portal", url: portal } },
     preview: { subject: `${p.name} is ready: watch the tutorial video`, heading: "Your software is ready 🎬", lines: [`We've finished building ${n}. This tutorial video shows it working and how to use it.`, ...(p.preview_url ? [`You can also try it yourself: <a href="${esc(p.preview_url)}">${esc(p.preview_url)}</a>`] : []), "After you've watched it, you can pay the bill in your client portal and we'll hand the project over."], cta: { label: p.proof_video_url ? "Watch the video" : "Open client portal", url: p.proof_video_url ?? portal } },
-    delivered: { subject: `${p.name} is delivered 🎉`, heading: "Your project is delivered 🎉", lines: [`Thank you! ${n} is fully paid and handed over.`, "Want us to keep it hosted, secure and up to date? Ask us about our monthly hosting & management plan."], cta: { label: "Open client portal", url: `${ORIGIN()}/portal` }, tone: "success" },
+    delivered: { subject: `${p.name} is delivered 🎉`, heading: "Your project is delivered 🎉", lines: [`Thank you! ${n} is fully paid and handed over.`, "Want us to keep it hosted, secure and up to date? Ask us about our monthly hosting + maintenance package."], cta: { label: "Open client portal", url: `${ORIGIN()}/portal` }, tone: "success" },
   };
   const m = msgs[stage];
   if (!m) return;
@@ -167,7 +167,7 @@ export async function sendSubscriptionReminders() {
   );
   for (const s of upcoming) {
     const r = await toClient(s.client_id, `Your plan renews on ${date(s.next_bill_date)}`, {
-      heading: "Your hosting month is ending soon",
+      heading: "Your hosting + maintenance month is ending soon",
       lines: [`Your <b>${esc(s.name)}</b> renews on <b>${date(s.next_bill_date)}</b> for <b>${money(s.amount_cents, s.currency)}</b>.`, "We'll email the invoice on that day. Please pay on time to keep your website online, secure and backed up."],
       cta: { label: "Open client portal", url: `${ORIGIN()}/portal/invoices` },
       tone: "info",
@@ -186,9 +186,9 @@ export async function sendSubscriptionReminders() {
     const stage = daysLate >= 7 ? "final" : daysLate >= 1 ? "overdue" : "due";
     const suspendOn = date(new Date(Date.parse(inv.due_date) + 10 * 864e5).toISOString().slice(0, 10));
     const tpl = {
-      due: { subject: `Payment due today — ${inv.number}`, tone: "warning" as Tone, heading: "Your hosting payment is due today", lines: [`Invoice <b>${inv.number}</b> for <b>${money(inv.balance, inv.currency)}</b> is due today.`, "Please pay to keep your website running without interruption."] },
+      due: { subject: `Payment due today — ${inv.number}`, tone: "warning" as Tone, heading: "Your hosting + maintenance payment is due today", lines: [`Invoice <b>${inv.number}</b> for <b>${money(inv.balance, inv.currency)}</b> is due today.`, "Please pay to keep your website running without interruption."] },
       overdue: { subject: `⚠️ Overdue: your website may go offline — ${inv.number}`, tone: "warning" as Tone, heading: "Your payment is overdue — your website may go offline", lines: [`We haven't received payment for <b>${inv.number}</b> (${money(inv.balance, inv.currency)}), due ${date(inv.due_date)}.`, `<b>If it isn't paid, your website may be suspended on ${suspendOn}.</b> Please pay now to keep it online.`] },
-      final: { subject: `🚨 Final notice: website suspension on ${suspendOn}`, tone: "danger" as Tone, heading: "Final notice — your website will go down", lines: [`Invoice <b>${inv.number}</b> (${money(inv.balance, inv.currency)}) is ${daysLate} days overdue.`, `<b>Your website, hosting and management services will be suspended on ${suspendOn}</b> unless the invoice is paid.`, "Already paid? Reply to this email and we'll check right away."] },
+      final: { subject: `🚨 Final notice: website suspension on ${suspendOn}`, tone: "danger" as Tone, heading: "Final notice — your website will go down", lines: [`Invoice <b>${inv.number}</b> (${money(inv.balance, inv.currency)}) is ${daysLate} days overdue.`, `<b>Your website, hosting and maintenance will be suspended on ${suspendOn}</b> unless the invoice is paid.`, "Already paid? Reply to this email and we'll check right away."] },
     }[stage];
     const r = await toClient(inv.client_id, tpl.subject, { ...tpl, cta: { label: "Pay now with ZiniPay", url: `${ORIGIN()}/portal/invoices/${inv.id}` } }, `sub-${stage}-${inv.id}`);
     if (r === "sent" || r === "logged") sent++;

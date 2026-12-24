@@ -13,7 +13,9 @@ const SERVICES = ["websites", "ecommerce", "mobile-apps", "saas", "linux-apps", 
 const BN_DIGITS = "০১২৩৪৫৬৭৮৯";
 /** "৳15,000" / "৳১৫,০০০" → 15000 (0 if the text has no number, e.g. "Custom") */
 const parsePrice = (v: string) => Number(v.replace(/[০-৯]/g, (d) => String(BN_DIGITS.indexOf(d))).replace(/[^\d]/g, "")) || 0;
-const FALLBACK = [15000, 28000, 55000];
+const FALLBACK = [15000, 20000, 26000];
+// Estimates never go above this, unless a plan price set in the admin panel is higher.
+const MAX_PRICE = 30000;
 const addonPct = [0.2, 0.25, 0.15, 0.12, 0.1, 0.15];
 const speedMult = [1, 1.3];
 
@@ -33,7 +35,7 @@ export function Estimator() {
     // Small / Medium / Large = the service's three plan prices (Admin → Site content → Prices)
     const base = parsePrice(t(`svc.${svc}.p.${size}.price`)) || FALLBACK[size];
     const add = 1 + picked.reduce((s, i) => s + addonPct[i], 0);
-    return { min: base, max: base * add * speedMult[speed] };
+    return { min: base, max: Math.max(base, Math.min(MAX_PRICE, base * add * speedMult[speed])) };
   }, [svc, size, speed, picked, t]);
 
   const chip = (active: boolean) => cx("rounded-xl border px-4 py-2.5 text-sm transition text-left", active ? "border-brand bg-brand/10 text-ink" : "border-line text-muted hover:border-ink/20 hover:text-ink");
@@ -92,7 +94,7 @@ export function Estimator() {
           <div className="relative">
             <p className="text-sm text-muted">{t("est.result")}</p>
             <p className="mt-2 text-4xl font-semibold tracking-tight">{fmt(est.min)}</p>
-            <p className="text-muted">{t("est.to")} {fmt(est.max)}</p>
+            {est.max > est.min && <p className="text-muted">{t("est.to")} {fmt(est.max)}</p>}
             <p className="mt-6 text-xs leading-relaxed text-muted">{t("est.note")}</p>
             <a href={wa(waText)} target="_blank" rel="noreferrer" className="mt-6 flex h-11 items-center justify-center gap-2 rounded-full bg-[#25D366] px-3 text-center text-sm font-medium text-[#04210f] transition hover:bg-[#2ee072]">
               <WhatsAppIcon className="size-5 shrink-0" /> {t("est.waCta")}

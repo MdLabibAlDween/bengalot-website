@@ -35,12 +35,12 @@ export default async function AdminDashboard() {
     <>
       <PageHeader
         title="Dashboard"
-        desc="Support for clients on a maintenance + hosting plan."
+        desc="Support for clients on a hosting + maintenance plan."
         actions={canSupport ? <Link href="/admin/clients/new" className={btnPrimary}><Plus className="size-4" /> New client</Link> : undefined}
       />
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <Stat label="Waiting for our reply" value={String(waiting)} icon={<LifeBuoy className="size-4" />} hint="Support tickets" />
-        <Stat label="Active plans" value={String(activePlans.length)} icon={<CreditCard className="size-4" />} hint="Maintenance + hosting" />
+        <Stat label="Active plans" value={String(activePlans.length)} icon={<CreditCard className="size-4" />} hint="Hosting + maintenance" />
         {canInvoice && <Stat label="Monthly income" value={<MoneyTotal totals={sumByCurrency(activePlans.map((p) => ({ cents: p.amount_cents, currency: p.currency })))} />} icon={<Wallet className="size-4" />} hint="From active plans" />}
         <Stat label="Clients" value={String(clients)} icon={<Building2 className="size-4" />} hint={`${new Set(activePlans.map((p) => p.client_id)).size} with an active plan`} />
       </div>

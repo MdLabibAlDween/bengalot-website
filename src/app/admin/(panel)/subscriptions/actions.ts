@@ -25,7 +25,7 @@ export async function updateSubscription(fd: FormData) {
   revalidatePath("/admin/subscriptions");
 }
 
-/** Start a client's monthly maintenance + hosting plan. The first bill is created and emailed when it starts today or earlier. */
+/** Start a client's monthly hosting + maintenance plan. The first bill is created and emailed when it starts today or earlier. */
 export async function startClientPlan(_: { error?: string } | null, fd: FormData): Promise<{ error?: string } | null> {
   const me = await requireStaff(["admin", "finance"]);
   const clientId = Number(fd.get("client_id"));
@@ -41,7 +41,7 @@ export async function startClientPlan(_: { error?: string } | null, fd: FormData
   startSubscription({
     clientId,
     projectId: null,
-    name: `Maintenance + hosting${tier ? ` (${tier})` : ""}${target ? `: ${target}` : ""}`,
+    name: `Hosting + maintenance${tier ? ` (${tier})` : ""}${target ? `: ${target}` : ""}`,
     amountCents: amount,
     currency: "BDT",
     percent: null,

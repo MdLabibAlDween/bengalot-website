@@ -379,7 +379,7 @@ export function WhatsAppMock({ compact }: { compact?: boolean }) {
           <div className="w-fit max-w-[88%] rounded-lg rounded-tl-none bg-[#1f2c34] px-2 py-1.5">
             <p className="font-semibold">📋 Your quote</p>
             <p className="mt-0.5 text-white/75">Telegram shop bot · menus, cart, ZiniPay payments, admin panel</p>
-            <p className="mt-1 font-semibold text-[#25D366]">৳ 45,000 · 10 days</p>
+            <p className="mt-1 font-semibold text-[#25D366]">৳ 24,000 · 10 days</p>
           </div>
           <p className="ml-auto w-fit max-w-[80%] rounded-lg rounded-tr-none bg-[#005c4b] px-2 py-1.5">Perfect, let&apos;s start! ✅</p>
         </div>

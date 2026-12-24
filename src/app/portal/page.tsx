@@ -30,7 +30,7 @@ export default async function PortalHome() {
       <div className="grid gap-4 sm:grid-cols-3">
         <Stat label="Open tickets" value={String(open)} hint="We usually reply within a few hours" />
         <Stat label="Balance due" value={due} hint={`${unpaid.length} unpaid bill${unpaid.length === 1 ? "" : "s"}`} />
-        <Stat label="Next bill" value={nextBill ? date(nextBill) : "—"} hint={active.length ? "Maintenance + hosting" : "No active plan"} />
+        <Stat label="Next bill" value={nextBill ? date(nextBill) : "—"} hint={active.length ? "Hosting + maintenance" : "No active plan"} />
       </div>
 
       {unpaid.length > 0 && (
