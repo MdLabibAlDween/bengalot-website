@@ -39,6 +39,10 @@ export async function Footer() {
         </div>
         <div className="grid grid-cols-2 gap-8 sm:grid-cols-3 lg:col-span-8">
           <div>
+            <h3 className="text-sm font-medium">{t("nav.products")}</h3>
+            <ul className="mb-8 mt-4 text-sm text-muted">
+              <li><Link href={href("/products/digikit")} className="hover:text-ink">{t("digikit.name")}</Link></li>
+            </ul>
             <h3 className="text-sm font-medium">{t("footer.services")}</h3>
             <ul className="mt-4 space-y-2.5 text-sm text-muted">
               {services.map((s) => <li key={s.slug}><Link href={href(`/services/${s.slug}`)} className="hover:text-ink">{t(`svc.${s.slug}.short`)}</Link></li>)}

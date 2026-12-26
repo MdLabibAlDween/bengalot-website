@@ -11,8 +11,8 @@ import { getServices } from "@/lib/site-data";
 import { cx } from "@/lib/format";
 
 const icons: Record<string, React.ComponentType<{ className?: string }>> = { Globe, Smartphone, Layers, Terminal, Bot, Send, ShoppingCart, Sparkles, Monitor, Plug, PenTool, Server };
-const ROTATE_MS = 10_000; // how long each service shows in the "Twelve services" explorer
-const heroTabs = ["saas", "websites", "mobile-apps", "discord-bots", "telegram-bots", "linux-apps"];
+const ROTATE_MS = 10_000; // how long each service shows in the software building explorer
+const heroTabs = ["digikit", "websites", "mobile-apps", "ecommerce", "discord-bots", "saas"];
 
 /** Hero visual: auto-rotating product mockups with tabs. */
 export function HeroShowcase() {
@@ -42,7 +42,7 @@ export function HeroShowcase() {
             onClick={() => setI(k)}
             className={cx("relative flex shrink-0 items-center gap-1.5 overflow-hidden whitespace-nowrap rounded-full border px-3 py-1.5 text-xs transition", k === i ? "border-ink/20 bg-ink/10 text-ink" : "border-line text-muted hover:text-ink")}
           >
-            {t(`svc.${s}.short`)}
+            {s === "digikit" ? t("digikit.short") : t(`svc.${s}.short`)}
             {k === i && !paused && <span key={i} className="absolute bottom-0 left-0 h-0.5 bg-brand-2" style={{ animation: "progress 4.2s linear forwards" }} />}
           </button>
         ))}

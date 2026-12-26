@@ -41,7 +41,7 @@ export async function submitLead(_: LeadState, fd: FormData): Promise<LeadState>
   const waText = [
     t("contact.waBrief", { ref }),
     `${t("contact.waName")}: ${name}`,
-    service ? `${t("nav.services")}: ${t(`svc.${service}.short`)}` : null,
+    service ? `${t("contact.interest")}: ${service === "digikit" ? t("digikit.name") : t(`svc.${service}.short`)}` : null,
     budget ? `${t("contact.waBudget")}: ${budget}` : null,
     timeline ? `${t("contact.timeline")}: ${timeline}` : null,
     message.slice(0, 300),

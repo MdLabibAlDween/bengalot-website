@@ -4,7 +4,7 @@ export default function manifest(): MetadataRoute.Manifest {
   return {
     name: "Bengalot Software Agency",
     short_name: "Bengalot",
-    description: "Websites, mobile apps, SaaS, Linux apps, Discord & Telegram bots.",
+    description: "Ready-made SaaS products and custom software building.",
     start_url: "/",
     display: "standalone",
     background_color: "#07080c",

@@ -389,8 +389,45 @@ export function WhatsAppMock({ compact }: { compact?: boolean }) {
   );
 }
 
+/* ---------- Bengalot Digikit (preview of an unreleased product) ---------- */
+export function DigikitMock() {
+  const jobs = [
+    ["Passport form", "Customer A", "Papers checked", "৳0", "bg-sky-100 text-sky-700"],
+    ["Rail ticket", "Customer B", "Ready", "৳0", "bg-emerald-100 text-emerald-700"],
+    ["Land mutation", "Customer C", "In progress", "৳300", "bg-amber-100 text-amber-700"],
+    ["Job application", "Customer D", "Received", "৳50", "bg-violet-100 text-violet-700"],
+  ];
+  return (
+    <Browser url="Bengalot Digikit" light>
+      <div className="grid h-full grid-cols-[112px_1fr] bg-white">
+        <div className="border-r border-black/5 bg-[#fafafa] p-3 text-[10px] text-gray-500">
+          <p className="mb-3 text-[12px] font-bold text-[#1d1b3a]">Digikit</p>
+          {["Jobs", "Customers", "Services", "Payments", "Summary"].map((l, i) => <p key={l} className={`mb-1 rounded-md px-2 py-1.5 ${i === 0 ? "bg-violet-600 font-medium text-white" : ""}`}>{l}</p>)}
+        </div>
+        <div className="p-4">
+          <div className="flex items-center justify-between">
+            <p className="text-[15px] font-bold text-[#1d1b3a]">Today&apos;s jobs</p>
+            <span className="rounded-lg bg-violet-600 px-3 py-1.5 text-[10px] font-medium text-white">+ New job</span>
+          </div>
+          <div className="mt-3 overflow-hidden rounded-lg border border-black/10 text-[10px]">
+            <div className="grid grid-cols-[1.3fr_1fr_1.1fr_.6fr] bg-gray-50 px-3 py-2 text-gray-500"><span>Service</span><span>Customer</span><span>Status</span><span className="text-right">Due</span></div>
+            {jobs.map(([s, c, st, due, tone]) => (
+              <div key={s} className="grid grid-cols-[1.3fr_1fr_1.1fr_.6fr] items-center border-t border-black/5 px-3 py-2.5"><span className="font-semibold">{s}</span><span className="text-gray-500">{c}</span><span><span className={`rounded-full px-2 py-0.5 text-[9px] font-medium ${tone}`}>{st}</span></span><span className="text-right">{due}</span></div>
+            ))}
+          </div>
+          <div className="mt-3 rounded-lg border border-black/10 p-3 text-[10px]">
+            <p className="font-semibold">Papers for passport form</p>
+            <div className="mt-2 flex gap-4 text-gray-600"><span className="text-emerald-700">✓ NID copy</span><span className="text-emerald-700">✓ Phone number</span><span>○ Address proof</span></div>
+          </div>
+        </div>
+      </div>
+    </Browser>
+  );
+}
+
 /* ---------- Mapping ---------- */
 const bySlug: Record<string, () => React.ReactElement> = {
+  digikit: DigikitMock,
   websites: WebsiteMock,
   "mobile-apps": MobileAppMock,
   saas: DashboardMock,

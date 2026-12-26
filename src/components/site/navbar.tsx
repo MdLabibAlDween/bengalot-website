@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { ArrowRight, ArrowUpRight, ChevronDown, Languages, UserRound, X, Globe, Smartphone, Layers, Terminal, Bot, Send, ShoppingCart, Sparkles, Monitor, Plug, PenTool, Server } from "lucide-react";
+import { ArrowRight, ArrowUpRight, ChevronDown, Languages, UserRound, X, Globe, Smartphone, Layers, Terminal, Bot, Send, ShoppingCart, Sparkles, Monitor, Plug, PenTool, Server, Store } from "lucide-react";
 import { Logo } from "@/components/logo";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { cx } from "@/lib/format";
@@ -170,6 +170,7 @@ export function Navbar() {
   const bare = pathname.replace(/^\/bn(?=\/|$)/, "") || "/";
   const links = [
     { href: "/", label: t("nav.home") },
+    { href: "/products", label: t("nav.products") },
     { href: "/services", label: t("nav.services") },
     { href: "/work", label: t("nav.work") },
     { href: "/process", label: t("nav.process") },
@@ -178,7 +179,7 @@ export function Navbar() {
     { href: "/blog", label: t("nav.blog") },
     { href: "/contact", label: t("nav.contact") },
   ];
-  const desktop = links.filter((l) => ["/work", "/process", "/pricing", "/about", "/blog"].includes(l.href));
+  const desktop = links.filter((l) => ["/work", "/process", "/pricing", "/about"].includes(l.href));
   const isActive = (h: string) => (h === "/" ? bare === "/" : bare.startsWith(h));
   const ti = open ? 0 : -1;
 
@@ -221,6 +222,15 @@ export function Navbar() {
                 className="nav-pill absolute top-1/2 h-9 -translate-y-1/2 rounded-full bg-ink/[0.07] opacity-0 transition-[left,width,opacity] duration-300 ease-[cubic-bezier(.2,.8,.2,1)]"
                 style={{ left: 0, width: 0 }}
               />
+              <Link
+                href={href("/products")}
+                onMouseEnter={(e) => moveTo(e.currentTarget)}
+                onFocus={(e) => moveTo(e.currentTarget)}
+                className={cx("relative z-[1] flex h-9 items-center whitespace-nowrap rounded-full px-3 text-sm transition xl:px-3.5", isActive("/products") ? "text-ink" : "text-muted hover:text-ink")}
+              >
+                {t("nav.products")}
+                {isActive("/products") && <span aria-hidden className="absolute inset-x-3.5 -bottom-0.5 h-px bg-gradient-to-r from-brand to-brand-2" />}
+              </Link>
               <button
                 type="button"
                 data-mega
@@ -234,7 +244,7 @@ export function Navbar() {
                 onMouseLeave={() => closeMega()}
                 onFocus={(e) => moveTo(e.currentTarget)}
                 onClick={() => setMega((m) => !m)}
-                className={cx("relative z-[1] flex h-9 items-center gap-1 whitespace-nowrap rounded-full px-3.5 text-sm transition", mega || isActive("/services") ? "text-ink" : "text-muted hover:text-ink")}
+                className={cx("relative z-[1] flex h-9 items-center gap-1 whitespace-nowrap rounded-full px-3 xl:px-3.5 text-sm transition", mega || isActive("/services") ? "text-ink" : "text-muted hover:text-ink")}
               >
                 {t("nav.services")}
                 <ChevronDown className={cx("size-3.5 transition-transform duration-300", mega && "rotate-180")} />
@@ -245,7 +255,7 @@ export function Navbar() {
                   href={href(l.href)}
                   onMouseEnter={(e) => moveTo(e.currentTarget)}
                   onFocus={(e) => moveTo(e.currentTarget)}
-                  className={cx("relative z-[1] flex h-9 items-center whitespace-nowrap rounded-full px-3.5 text-sm transition", isActive(l.href) ? "text-ink" : "text-muted hover:text-ink")}
+                  className={cx("relative z-[1] h-9 items-center whitespace-nowrap rounded-full px-3 text-sm transition xl:px-3.5", ["/process", "/about"].includes(l.href) ? "hidden xl:flex" : "flex" /* no room on small laptops; both stay in the footer */, isActive(l.href) ? "text-ink" : "text-muted hover:text-ink")}
                 >
                   {l.label}
                   {isActive(l.href) && <span aria-hidden className="absolute inset-x-3.5 -bottom-0.5 h-px bg-gradient-to-r from-brand to-brand-2" />}
@@ -407,7 +417,13 @@ export function Navbar() {
               })}
             </ul>
 
-            <p className="mb-2 mt-6 px-3 text-[11px] font-semibold uppercase tracking-wider text-muted">{t("nav.services")}</p>
+            <p className="mb-2 mt-6 px-3 text-xs font-semibold text-muted">{t("nav.products")}</p>
+            <Link href={href("/products/digikit")} tabIndex={ti} className={cx("flex items-center gap-3 rounded-xl px-3 py-2 transition", bare === "/products/digikit" ? "bg-brand/10" : "hover:bg-ink/[0.04]")}>
+              <span className="grid size-8 shrink-0 place-items-center rounded-lg bg-brand text-white"><Store className="size-4" /></span>
+              <span className="min-w-0 flex-1 truncate text-sm font-medium">{t("digikit.name")}</span>
+              <span className="shrink-0 rounded-full bg-ink/5 px-2 py-0.5 text-xs text-muted">{t("digikit.status")}</span>
+            </Link>
+            <p className="mb-2 mt-5 px-3 text-xs font-semibold text-muted">{t("nav.services")}</p>
             <div className="grid grid-cols-[minmax(0,1fr)] gap-1 sm:grid-cols-2">
               {services.map((sv) => {
                 const I = icons[sv.icon];

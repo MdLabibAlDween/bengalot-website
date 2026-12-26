@@ -68,6 +68,18 @@ Not editable from the panel (need a developer): page layout/design, adding new s
 
 ---
 
+### SaaS products and the ad link
+
+The site sells two things: **SaaS Products** (`/products`, first product Bengalot Digikit at `/products/digikit`) and **Software Building** (`/services`). The Digikit page is only a website page; the app itself is a separate project. Its texts are in Site content -> SaaS products & Digikit.
+
+Short links for ads and posts that open WhatsApp by themselves:
+
+- `/bn/chat`: Bangla, general enquiry
+- `/bn/chat?for=digikit`: Bangla, Digikit enquiry
+- `/chat` and `/chat?for=digikit`: English
+
+The starting messages are in Site content -> WhatsApp messages & ad link.
+
 ## 4. What ZiniPay does (and why it's here)
 
 ZiniPay is the **payment gateway** — the service that actually moves money from your client to you.

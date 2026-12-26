@@ -5,6 +5,8 @@ export default function sitemap(): MetadataRoute.Sitemap {
   const base = (process.env.SITE_URL ?? "http://localhost:3000").replace(/\/$/, "");
   const pages: [string, number, MetadataRoute.Sitemap[number]["changeFrequency"]][] = [
     ["/", 1, "weekly"],
+    ["/products", 0.9, "weekly"],
+    ["/products/digikit", 0.9, "weekly"],
     ["/services", 0.9, "monthly"],
     ...services.map((s): [string, number, "monthly"] => [`/services/${s.slug}`, 0.9, "monthly"]),
     ["/pricing", 0.8, "monthly"],

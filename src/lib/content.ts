@@ -61,8 +61,8 @@ export const services: Service[] = [
   },
   {
     slug: "saas",
-    name: "SaaS Product Development",
-    short: "SaaS Build",
+    name: "Custom SaaS Development",
+    short: "Custom SaaS",
     tagline: "From idea to paying customers — multi-tenant SaaS done right.",
     icon: "Layers",
     tags: ["MVP", "Billing", "Multi-tenant"],
@@ -252,7 +252,7 @@ export const services: Service[] = [
 ];
 
 export const serviceBySlug = (slug: string) => services.find((s) => s.slug === slug);
-export const serviceName = (slug?: string | null) => (slug ? serviceBySlug(slug)?.short ?? slug : "—");
+export const serviceName = (slug?: string | null) => (slug === "digikit" ? "Bengalot Digikit" : slug ? serviceBySlug(slug)?.short ?? slug : "—");
 
 type CaseStudy = {
   slug: string; client: string; title: string; service: string; metric: string; metricLabel: string;
@@ -289,6 +289,7 @@ export const processSteps = [
 ];
 
 export const faqs = [
+  { q: "What does Bengalot offer?", a: "Two things. SaaS products are ready-made software you use on a monthly subscription; the first is Bengalot Digikit for service shops, coming soon. Software building is where we make your own website, app, bot or system." },
   { q: "Do I pay anything in advance?", a: "No. You see a free demo and confirm it, then we build your project. You pay only after we send a tutorial video that shows your finished software working." },
   { q: "How much does a project cost?", a: "Projects start from ৳15,000. Each service has its own price, because a simple website takes far less work than a mobile app or a SaaS platform — open any service page to see its plans. After you choose a free design, you get one fixed price in writing — no surprises. You can pay with bKash, Nagad, Rocket or card." },
   { q: "How do payments work?", a: "When your software is finished, we send a tutorial video as proof that it works. You then pay the full bill, before handover. We send the bill and payment details on WhatsApp." },

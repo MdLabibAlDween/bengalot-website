@@ -6,12 +6,13 @@ import { Section, SectionHeading, SiteFaq, TechMarquee } from "@/components/site
 import { HeroShowcase, ServiceExplorer } from "@/components/site/showcase";
 import { WhatsAppMock } from "@/components/site/mockups";
 import { CaseClient, CaseVisual } from "@/components/site/case-visual";
-import { WhatsAppButton, WhatsAppIcon } from "@/components/site/whatsapp";
+import { WaLink, WhatsAppButton, WhatsAppIcon } from "@/components/site/whatsapp";
 import { PaymentLogos } from "@/components/site/payment-logos";
 import { JsonLd, faqLd } from "@/components/site/seo";
 import { alternates, getI18n } from "@/lib/i18n-server";
 import { getCases, getFaqs, getIndustries, getPairs, getReviews, getStats } from "@/lib/site-data";
 import { cx } from "@/lib/format";
+import { DigikitCompare, TwoLines } from "@/components/site/digikit";
 
 const clients = ["Northwind", "Pixel Guild", "Fresh Basket", "OrbitPay", "Lumen", "StyleHub", "Chai Shop", "Nimbus", "Atlas Health", "Kite"];
 const whyIcons = [FileCheck, Video, KeyRound, Clock3, LifeBuoy, BadgeCheck];
@@ -57,7 +58,7 @@ export default async function Home() {
             <p className="mx-auto mt-5 max-w-xl text-base text-muted text-pretty sm:text-lg lg:mx-0">{t("home.sub")}</p>
             <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:justify-center lg:justify-start">
               <ButtonLink href={href("/contact")} size="lg">{t("home.ctaStart")} <ArrowRight className="size-4" /></ButtonLink>
-              <WhatsAppButton size="lg" text={t("wa.default")} />
+              <ButtonLink href={href("/products")} size="lg" variant="secondary">{t("home.ctaProducts")}</ButtonLink>
             </div>
             <div className="mt-8 flex flex-wrap items-center justify-center gap-x-8 gap-y-3 lg:justify-start">
               <div className="flex items-center gap-3">
@@ -67,7 +68,7 @@ export default async function Home() {
                   <p className="text-xs text-muted"><span className="text-ink">{t("settings.rating")}</span> {t("home.ratingText", { count: t("settings.ratingCount") })}</p>
                 </div>
               </div>
-              <div className="flex items-center gap-2 text-sm text-muted"><span className="size-2 animate-pulse rounded-full bg-[#25D366]" /> {t("home.replies")}</div>
+              <WaLink text={t("wa.default")} className="flex items-center gap-2 text-sm text-muted transition hover:text-ink"><WhatsAppIcon className="size-4 text-[#25D366]" /> {t("home.replies")}</WaLink>
             </div>
           </div>
           <div className="fade-up-delay mx-auto w-full min-w-0 max-w-[600px] lg:col-span-6"><HeroShowcase /></div>
@@ -86,6 +87,12 @@ export default async function Home() {
         </div>
       </section>
 
+      {/* THE TWO SERVICES */}
+      <Section className="!mt-20">
+        <SectionHeading center={false} title={t("home.twoTitle")} desc={t("home.twoDesc")} />
+        <div className="mt-10"><TwoLines /></div>
+      </Section>
+
       {/* STATS */}
       <Section className="!mt-20">
         <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
@@ -102,7 +109,10 @@ export default async function Home() {
         </div>
       </Section>
 
-      {/* SERVICES */}
+      {/* DIGIKIT */}
+      <Section id="digikit"><DigikitCompare /></Section>
+
+      {/* SOFTWARE BUILDING */}
       <Section id="services">
         <div className="flex flex-col justify-between gap-6 md:flex-row md:items-end">
           <SectionHeading center={false} eyebrow={t("home.servicesEyebrow")} title={<>{t("home.servicesTitleA")} <span className="text-gradient">{t("home.servicesTitleB")}</span></>} desc={t("home.servicesDesc")} />

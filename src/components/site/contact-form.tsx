@@ -1,7 +1,7 @@
 "use client";
 
 import { useActionState, useState } from "react";
-import { ArrowRight, CircleCheck, Loader2, Mail, Globe, Smartphone, Layers, Terminal, Bot, Send, ShoppingCart, Sparkles, Monitor, Plug, PenTool, Server, HelpCircle } from "lucide-react";
+import { ArrowRight, CircleCheck, Loader2, Mail, Globe, Smartphone, Layers, Terminal, Bot, Send, ShoppingCart, Sparkles, Monitor, Plug, PenTool, Server, HelpCircle, Store } from "lucide-react";
 import { submitLead, type LeadState } from "@/app/(site)/actions";
 import { services } from "@/lib/content";
 import { cx } from "@/lib/format";
@@ -14,6 +14,7 @@ export function ContactForm({ service, budget, message }: { service?: string; bu
   const { t, lang, wa } = useI18n();
   const [state, action, pending] = useActionState<LeadState, FormData>(submitLead, null);
   const [pick, setPick] = useState(service ?? "");
+  const digikit = pick === "digikit"; // a subscription, so budget and timeline do not apply
   const [via, setVia] = useState<"whatsapp" | "email">("whatsapp");
   const budgets = t.list("contact.budgets");
   const timelines = t.list("contact.timelines");
@@ -52,7 +53,19 @@ export function ContactForm({ service, budget, message }: { service?: string; bu
 
       <fieldset>
         <legend className="text-sm font-semibold">{t("contact.s1")}</legend>
-        <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-4">
+        <p className="mt-4 text-xs font-medium text-muted">{t("contact.groupProducts")}</p>
+        <button
+          type="button"
+          onClick={() => setPick("digikit")}
+          aria-pressed={digikit}
+          className={cx("mt-2 flex w-full items-center gap-3 rounded-xl border px-3 py-3 text-left text-sm transition", digikit ? "border-brand bg-brand/10 text-ink" : "border-line text-muted hover:border-ink/20 hover:text-ink")}
+        >
+          <Store className={cx("size-4 shrink-0", digikit && "text-brand")} />
+          <span className="font-medium">{t("digikit.name")}</span>
+          <span className="ml-auto shrink-0 rounded-full bg-ink/5 px-2.5 py-0.5 text-xs">{t("digikit.status")}</span>
+        </button>
+        <p className="mt-5 text-xs font-medium text-muted">{t("contact.groupSoftware")}</p>
+        <div className="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-4">
           {[...services.map((s) => ({ slug: s.slug, label: t(`svc.${s.slug}.short`), I: icons[s.icon] })), { slug: "", label: t("contact.notSure"), I: HelpCircle }].map(({ slug, label, I }) => (
             <button
               type="button"
@@ -90,7 +103,7 @@ export function ContactForm({ service, budget, message }: { service?: string; bu
 
       <fieldset className="space-y-5">
         <legend className="mb-3 text-sm font-semibold">{t("contact.s3")}</legend>
-        <div>
+        {!digikit && <div>
           <p className="label">{t("contact.budget")}</p>
           <div className="flex flex-wrap gap-2">
             {budget && !budgets.includes(budget) && (
@@ -98,16 +111,16 @@ export function ContactForm({ service, budget, message }: { service?: string; bu
             )}
             {budgets.map((b) => <label key={b} className="cursor-pointer"><input type="radio" name="budget" value={b} className="peer sr-only" /><span className={radio}>{b}</span></label>)}
           </div>
-        </div>
-        <div>
+        </div>}
+        {!digikit && <div>
           <p className="label">{t("contact.timeline")}</p>
           <div className="flex flex-wrap gap-2">
             {timelines.map((x, i) => <label key={x} className="cursor-pointer"><input type="radio" name="timeline" value={x} defaultChecked={i === 3} className="peer sr-only" /><span className={radio}>{x}</span></label>)}
           </div>
-        </div>
+        </div>}
         <div>
           <label className="label" htmlFor="message">{t("contact.message")}</label>
-          <textarea id="message" name="message" required rows={5} className="input resize-y" defaultValue={message} placeholder={t("contact.messagePh")} />
+          <textarea id="message" name="message" required rows={5} className="input resize-y" defaultValue={message} placeholder={t(digikit ? "digikit.contactPh" : "contact.messagePh")} />
         </div>
       </fieldset>
 

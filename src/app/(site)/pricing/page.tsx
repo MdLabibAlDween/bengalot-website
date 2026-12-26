@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { Icon } from "@/components/ui";
+import { DigikitBand } from "@/components/site/digikit";
 import { SwipeRow } from "@/components/site/swipe-row";
 import { PaymentLogos } from "@/components/site/payment-logos";
 import { cx } from "@/lib/format";
@@ -21,6 +22,7 @@ export default async function PricingPage() {
     <>
       <PageHero eyebrow={t("pricing.eyebrow")} title={<>{t("pricing.titleA")} <span className="text-gradient">{t("pricing.titleB")}</span></>} desc={t("pricing.desc")} />
       <Section className="!mt-4"><Estimator /></Section>
+      <Section className="!mt-14"><DigikitBand /></Section>
       <Section>
         <SectionHeading eyebrow={t("pricing.tableEyebrow")} title={t("pricing.tableTitle")} />
         {/* phones: swipeable price cards */}
