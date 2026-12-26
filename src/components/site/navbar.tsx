@@ -278,12 +278,13 @@ export function Navbar() {
                 href="/login"
                 aria-label={t("nav.login")}
                 title={t("nav.login")}
-                className="group hidden h-10 shrink-0 items-center gap-2 whitespace-nowrap rounded-full border border-brand/40 bg-brand/10 px-2.5 text-sm font-medium text-ink transition hover:border-brand hover:bg-brand/20 sm:inline-flex xl:pr-4"
+                className={cx("group hidden h-10 shrink-0 items-center gap-2 whitespace-nowrap rounded-full border border-brand/40 bg-brand/10 px-2 text-sm font-medium text-ink transition-all duration-500 hover:border-brand hover:bg-brand/20 sm:inline-flex", !scrolled && "xl:pr-4")}
               >
                 <span className="grid size-6 place-items-center rounded-full bg-gradient-to-br from-brand to-brand-2 text-white shadow-[0_0_14px_-2px_var(--brand)]">
                   <UserRound className="size-3.5" strokeWidth={2.5} />
                 </span>
-                <span className="hidden xl:inline">{t("nav.login")}</span>
+                {/* the shrunk bar has less room, so the label folds away and the icon stays */}
+                <span className={cx("hidden overflow-hidden transition-[max-width,opacity,margin] duration-500 ease-[cubic-bezier(.2,.8,.2,1)] xl:inline-block", scrolled ? "-ml-2 max-w-0 opacity-0" : "max-w-40 opacity-100")}>{t("nav.login")}</span>
               </Link>
               <Link href={href("/contact")} className="nav-cta group hidden h-10 items-center gap-1.5 whitespace-nowrap rounded-full bg-ink px-5 text-sm font-medium text-bg transition hover:opacity-90 md:inline-flex">
                 {t("nav.start")} <ArrowRight className="size-4 transition group-hover:translate-x-0.5" />
